@@ -1,10 +1,8 @@
 #!/bin/sh
 # Local quality gate. The only GitHub workflow is the HACS validation (validate.yml); tests and linting run here.
 set -e
-if git diff --cached --name-only | grep -qiE '(^|/)(CLAUDE(\.local)?\.md|\.claude/|\.mcp\.json|AGENTS\.md)'; then
-  echo 'AI assistant files must not be committed.' >&2
-  exit 1
-fi
+hook="$(git rev-parse --git-common-dir)/hooks/pre-commit.local"
+[ ! -x "$hook" ] || "$hook"
 npx --no-install prettier --check . >/dev/null
 npm run build >/dev/null
 cmp -s dist/mealie-atelier-cards.js web/public/mealie-atelier-cards.js
