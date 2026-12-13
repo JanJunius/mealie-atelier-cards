@@ -4,6 +4,8 @@ All notable changes to Mealie Atelier Cards, the standalone web app and the demo
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-13
+
 ### Added
 
 - Display size Normal, Large or Extra large, in the card editor and per device in the Design Studio. The tablet layout sets Large unless you choose.
@@ -429,7 +431,8 @@ First release prepared for the Home Assistant Marketplace (HA 2026.11), with HAC
 
 - Standalone app: behind a reverse proxy, one attacker no longer locks out every user; set `ATELIER_TRUSTED_PROXIES` to enable this.
 
-[Unreleased]: https://github.com/mealie-atelier/mealie-atelier-cards/compare/v0.14.1...HEAD
+[Unreleased]: https://github.com/mealie-atelier/mealie-atelier-cards/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/mealie-atelier/mealie-atelier-cards/compare/v0.14.1...v0.15.0
 [0.14.1]: https://github.com/mealie-atelier/mealie-atelier-cards/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/mealie-atelier/mealie-atelier-cards/compare/v0.13.3...v0.14.0
 [0.13.3]: https://github.com/mealie-atelier/mealie-atelier-cards/compare/v0.13.2...v0.13.3

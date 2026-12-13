@@ -27,8 +27,8 @@
       name="description"
       content="Mealie Atelier: Rezepte, Wochenplanung und Einkauf, privat gehostet."
     />
-    <link rel="stylesheet" href="/shell.css?v=0.14.1" />
-    <link rel="stylesheet" href="/pwa-install.css?v=0.14.1" />
+    <link rel="stylesheet" href="/shell.css?v=0.15.0" />
+    <link rel="stylesheet" href="/pwa-install.css?v=0.15.0" />
     <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -161,7 +161,7 @@
         }
       };
       const pwaInstall = decorate(() => initPwaInstall());
-      await import("/mealie-atelier-cards.js?v=0.14.1");
+      await import("/mealie-atelier-cards.js?v=0.15.0");
       // The offline queue, alarms and the service worker are extras. When one of them fails or
       // hangs, as phone storage or a sign-in proxy can make them do, the kitchen still opens.
       const optional = (task, fallback) =>

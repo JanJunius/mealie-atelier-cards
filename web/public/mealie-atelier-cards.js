@@ -1,5 +1,5 @@
 /* Mealie Atelier: zero-dependency web components for Home Assistant (version in VERSION). */
-const VERSION = "0.14.1";
+const VERSION = "0.15.0";
 const MODES = [
   "dashboard",
   "today",
