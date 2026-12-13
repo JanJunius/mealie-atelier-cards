@@ -154,6 +154,12 @@ const imageOk = (v) =>
     /^\.\.?\/(food|photos)\/[a-z0-9-]+\.webp$/.test(v))
     ? v
     : "";
+/** Where an open recipe or cooking dialog is remembered, so a reload (a phone that locked) can bring it back. */
+const RESUME_KEY = "mealie-atelier:open-recipe";
+/** A remembered dialog older than this is not brought back: that meal is over. */
+const RESUME_MAX_AGE_MS = 3 * 60 * 60 * 1000;
+/** The parts of the recipe and cooking dialogs that scroll, depending on layout. */
+const RESUME_SCROLLERS = [".modal", ".modal > .modal-content", ".cook-content"];
 /** Width of the fade and of the scroll padding at the phone rail edges, in px (see the CSS). */
 const NAV_EDGE = 12;
 const asArray = (v) => (Array.isArray(v) ? v : []);
@@ -429,8 +435,12 @@ class MealieAtelierCard extends HTMLElement {
     this._timerAnnouncement = "";
     this._providerTruncated = false;
     this._wakeLock = AtelierWakeLock.create();
+    /** The remembered-dialog entry this card last wrote ("" when it holds none), so it never erases another card's. */
+    this._recipeRemembered = "";
     this._boundVisibility = () => {
       if (document.visibilityState === "visible") this._wakeLock.resume();
+      // The screen goes off: note the open recipe with its scroll, in case the page is discarded.
+      else this._recipeRemember({ hidden: true });
     };
     this._settings = false;
     this._local = {};
@@ -694,6 +704,16 @@ class MealieAtelierCard extends HTMLElement {
     document.removeEventListener("keydown", this._boundPageKeyDown);
     document.removeEventListener("pointerdown", this._boundBookOutside);
     document.removeEventListener("visibilitychange", this._boundVisibility);
+    // Leaving the view with a dialog open is navigation, not a reload (a reload never gets here): forget it.
+    // The next render writes it again if this element is connected with its dialog still open.
+    // While the page is hidden it is not navigation: Home Assistant takes the panel out of the page after
+    // five minutes in the background and puts it back on wake, and the page may be discarded meanwhile.
+    if (this._recipeRemembered && document.visibilityState !== "hidden") {
+      this._recipeRemembered = "";
+      try {
+        localStorage.removeItem(RESUME_KEY);
+      } catch {}
+    }
     this._schemeQuery?.removeEventListener?.("change", this._boundScheme);
     this._wakeLock.set(false);
     this.shadowRoot.removeEventListener("focusin", this._boundCookBarFocus);
@@ -1175,6 +1195,7 @@ class MealieAtelierCard extends HTMLElement {
     } finally {
       this._busy = false;
       this._render();
+      if (!this._recipeResumeTried && !this._loadFailed) void this._recipeResume();
       // BEGIN feature H: offline queue replay after status is known
       this._offlineReplayLater();
       // END feature H
@@ -1691,6 +1712,9 @@ class MealieAtelierCard extends HTMLElement {
       ".studio-book-list",
       ".command-list",
       ".modal",
+      // In landscape (phone or tablet) the recipe dialog splits into photo and text, and the text
+      // column scrolls instead of the dialog: without it, + or − on the servings jumped to the top.
+      ".modal > .modal-content",
     ];
     // The grid can appear without a view change (skeleton to data, or the "today" button).
     const gridBefore = Boolean(this.shadowRoot.querySelector(".week-grid"));
@@ -1698,7 +1722,7 @@ class MealieAtelierCard extends HTMLElement {
     const scrolls = viewChanged
       ? []
       : scrollClasses
-          .filter((selector) => !(modalChanged && selector === ".modal"))
+          .filter((selector) => !(modalChanged && selector.startsWith(".modal")))
           .map((selector) => {
             const el = this.shadowRoot.querySelector(selector);
             return { selector, top: el?.scrollTop || 0, left: el?.scrollLeft || 0 };
@@ -1768,6 +1792,7 @@ class MealieAtelierCard extends HTMLElement {
     this._lastRenderedView = this._view;
     this._lastRenderedTheme = theme;
     this._lastRenderedModal = this._modal;
+    this._recipeRemember();
     if (navEndPad) this._keepNavEndPad(navEndPad);
     if (!viewChanged)
       for (const snap of scrolls) {
@@ -2457,6 +2482,105 @@ class MealieAtelierCard extends HTMLElement {
     } catch {
       return false;
     }
+  }
+  /**
+   * Remembers an open recipe or cooking dialog (recipe, view, step, amount, ticks, scroll) on this
+   * device and forgets it once the dialog closes. A phone or tablet that locks often reloads the
+   * dashboard when it wakes up: Home Assistant's app and Safari both discard a page in the background.
+   * `hidden` is the moment the screen goes off: it also notes the scroll and refreshes the age.
+   */
+  _recipeRemember({ hidden = false } = {}) {
+    let entry = null;
+    if ((this._modal === "recipe" || this._modal === "cook") && this._detail?.slug) {
+      const slug = this._detail.slug;
+      entry = {
+        dialog: this._modal,
+        slug,
+        view: this._view,
+        step: this._cookIndex,
+        servings: this._servings?.slug === slug ? this._servings.value : null,
+        steps: [...this._checkedSteps],
+        ingredients: [...this._checkedIngredients],
+        mode: this._config?.mode || "",
+      };
+      if (hidden) {
+        const scroll = {};
+        for (const sel of RESUME_SCROLLERS) {
+          const top = this.shadowRoot.querySelector?.(sel)?.scrollTop;
+          if (top > 0) scroll[sel] = Math.round(top);
+        }
+        entry.scroll = scroll;
+      }
+    } else if (
+      hidden ||
+      !this._recipeRemembered ||
+      !this._recipeResumeTried ||
+      this._modal === "loading"
+    )
+      return; // nothing of its own to forget: another card's entry stays
+    const text = entry ? JSON.stringify(entry) : "";
+    if (!hidden && text === this._recipeRemembered) return;
+    this._recipeRemembered = text;
+    try {
+      if (entry) localStorage.setItem(RESUME_KEY, JSON.stringify({ ...entry, at: Date.now() }));
+      else localStorage.removeItem(RESUME_KEY);
+    } catch {}
+  }
+  /** After the first load: reopen a recipe or cooking dialog that a reload interrupted. */
+  async _recipeResume() {
+    if (this._recipeResumeTried) return;
+    this._recipeResumeTried = true;
+    let saved = null;
+    try {
+      saved = JSON.parse(localStorage.getItem(RESUME_KEY) || "null");
+    } catch {}
+    if (!saved || typeof saved.slug !== "string" || !saved.slug) return;
+    // A little clock skew is fine; an entry dated in the future would never expire.
+    const age = Date.now() - Number(saved.at);
+    if (!(age >= -60000 && age < RESUME_MAX_AGE_MS)) {
+      try {
+        localStorage.removeItem(RESUME_KEY);
+      } catch {}
+      return;
+    }
+    // Another card on the dashboard (a different mode) leaves it to the card that had it open.
+    if ((saved.mode || "") !== (this._config?.mode || "")) return;
+    // The first card to claim it reopens it; the dialog writes it back on its first render.
+    try {
+      localStorage.removeItem(RESUME_KEY);
+    } catch {}
+    if (this._modal) return;
+    if (MODES.includes(saved.view)) this._view = saved.view;
+    await this._openRecipe(saved.slug);
+    if (this._modal !== "recipe" || this._detail?.slug !== saved.slug) {
+      // The recipe no longer opens (deleted, Bridge error): nobody asked for that error banner.
+      if (!this._modal) {
+        this._error = "";
+        this._render();
+      }
+      return;
+    }
+    const indices = (list) =>
+      (Array.isArray(list) ? list : []).filter((n) => Number.isInteger(n) && n >= 0);
+    for (const n of indices(saved.steps)) this._checkedSteps.add(n);
+    for (const n of indices(saved.ingredients)) this._checkedIngredients.add(n);
+    if (Number(saved.servings) > 0) this._servingsSet(Number(saved.servings), { notify: false });
+    const count = asArray(this._detail.recipeInstructions).length;
+    if (saved.dialog === "cook" && count) {
+      this._modal = "cook";
+      this._cookIndex = Math.min(Math.max(0, Math.trunc(Number(saved.step)) || 0), count - 1);
+      this._timerError = "";
+      this._flash(this.t("cookResumed", { step: this._cookIndex + 1 }));
+    } else this._render();
+    // Back to where the reader was, once the dialog has its height.
+    const scroll = saved.scroll && typeof saved.scroll === "object" ? saved.scroll : {};
+    const restore = () => {
+      for (const sel of RESUME_SCROLLERS) {
+        const el = this.shadowRoot.querySelector?.(sel);
+        if (el && Number(scroll[sel]) > 0) el.scrollTop = Number(scroll[sel]);
+      }
+    };
+    requestAnimationFrame(() => requestAnimationFrame(restore));
   }
   async _openRecipe(slug) {
     if (!slug) return;
