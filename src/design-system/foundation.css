@@ -935,10 +935,6 @@ ha-card {
   line-height: 1.65;
   cursor: pointer;
 }
-.atelier .step.active {
-  border-color: var(--ds-brand);
-  background: color-mix(in srgb, var(--at-accent) 8%, transparent);
-}
 .atelier .step-number {
   width: 24px;
   height: 24px;

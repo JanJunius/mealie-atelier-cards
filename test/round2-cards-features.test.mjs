@@ -161,9 +161,10 @@ test("a recipe step keeps its checkbox separate from the text and links URLs saf
     ],
   };
   card._checkedSteps = new Set([0]);
+  card._peekSteps = new Set([0]);
   card._modal = "recipe";
   const html = card._modalHtml();
-  const row = html.match(/<div class="step active"[^>]*>.*?<\/span><\/div>/s)[0];
+  const row = html.match(/<div class="step is-done"[^>]*>.*?<\/button><\/div>/s)[0];
   assert.doesNotMatch(
     row,
     /<button[^>]*>(?:(?!<\/button>).)*step-text/s,
@@ -171,13 +172,13 @@ test("a recipe step keeps its checkbox separate from the text and links URLs saf
   );
   assert.match(
     row,
-    /<button class="step-number step-toggle at-numeral" type="button" data-action="step-check" data-value="0" aria-pressed="true" aria-label="Step 1">01<\/button><span class="step-copy">/,
+    /<button class="step-number step-toggle at-numeral" type="button" data-action="step-done" data-value="0" aria-pressed="true" aria-label="Step 1 done"><span class="step-num">01<\/span>/,
   );
   assert.match(
     row,
     /<a href="https:\/\/example\.org\/v\?a=1&amp;b=2" target="_blank" rel="noopener noreferrer">/,
   );
-  assert.match(html, /aria-pressed="false" aria-label="Step 2"/);
+  assert.match(html, /aria-pressed="false" aria-label="Step 2 done"/);
   assert.ok(
     row.indexOf("step-number") < row.indexOf("step-copy"),
     "toggle comes first in reading order",
@@ -187,7 +188,7 @@ test("a recipe step keeps its checkbox separate from the text and links URLs saf
 test("toggling a step checkbox flips its state", async () => {
   const { card } = setup();
   const button = {
-    dataset: { action: "step-check", value: "1" },
+    dataset: { action: "step-done", value: "1" },
     disabled: false,
     closest: () => button,
   };

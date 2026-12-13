@@ -7,11 +7,11 @@ const dialogs = readFileSync(new URL("../src/components/dialogs.js", import.meta
 
 test("detail step rows keep the toggle in its own button and the text outside any button", () => {
   const start = dialogs.indexOf('<div class="recipe-step-row"');
-  const row = dialogs.slice(start, dialogs.indexOf("</div>`;", start));
+  const row = dialogs.slice(start, dialogs.indexOf("</div></div>`;", start));
   assert.match(row, /<button class="step-number step-toggle at-numeral"[^>]*aria-pressed=/);
-  assert.match(row, /<div class="step /);
+  assert.match(row, /<div class="step\$\{/);
   assert.doesNotMatch(row, /<button class="step /);
-  assert.match(row, /step-text">\$\{inlineMarkdown\(instructionText\(step\)\)\}/);
+  assert.match(dialogs, /step-text">\$\{inlineMarkdown\(instructionText\(step\)\)\}/);
 });
 
 function click(card, target) {
@@ -32,8 +32,10 @@ test("clicking a link in a step does not toggle it, clicking elsewhere does", as
   assert.equal(card._checkedSteps.has(2), false);
   await click(card, null);
   assert.equal(card._checkedSteps.has(2), true);
+  assert.equal(card._peekSteps.has(2), false);
   await click(card, null);
-  assert.equal(card._checkedSteps.has(2), false);
+  assert.equal(card._checkedSteps.has(2), true);
+  assert.equal(card._peekSteps.has(2), true);
 });
 
 test("the step toggle rule is specific enough to keep the round serif badge", () => {

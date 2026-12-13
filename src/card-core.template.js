@@ -353,9 +353,9 @@ function instructionText(row) {
   return typeof row === "string" ? row : row?.text || "";
 }
 /** Plain text for print and paper previews: drops the Markdown markers, keeps link targets as "label (url)". */
-function plainMarkdown(text) {
+function plainMarkdown(text, { links = true } = {}) {
   return String(text ?? "")
-    .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s()<>"']+)\)/g, "$1 ($2)")
+    .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s()<>"']+)\)/g, links ? "$1 ($2)" : "$1")
     .replace(/\*\*([^*\n]+?)\*\*/g, "$1")
     .replace(/(?<![\w*])\*([^*\s][^*\n]*?)\*(?![\w*])/g, "$1")
     .replace(/(?<!\w)_([^_\s][^_\n]*?)_(?!\w)/g, "$1");
@@ -436,6 +436,8 @@ class MealieAtelierCard extends HTMLElement {
     this._detail = null;
     this._cookIndex = 0;
     this._checkedSteps = new Set();
+    /** Done steps the reader expanded again (transient, never stored). */
+    this._peekSteps = new Set();
     this._checkedIngredients = new Set();
     this._busy = false;
     this._error = "";
@@ -2669,6 +2671,40 @@ class MealieAtelierCard extends HTMLElement {
     };
     requestAnimationFrame(() => requestAnimationFrame(restore));
   }
+  /**
+   * Run `render` and keep the top edge of step `i` where it was on screen, so folding or expanding a
+   * step above or at the reading position does not move the text. `focusSelector` gets focus back.
+   */
+  _keepStepAnchor(i, render, focusSelector) {
+    const root = this.shadowRoot;
+    const sel = `.recipe-step-row[data-step="${i}"]`;
+    const before = root.querySelector(sel)?.getBoundingClientRect?.().top;
+    render();
+    const row = root.querySelector(sel);
+    if (row && Number.isFinite(before)) {
+      const delta = row.getBoundingClientRect().top - before;
+      let scroller = row.parentElement;
+      while (scroller && scroller !== root) {
+        const overflow = globalThis.getComputedStyle?.(scroller)?.overflowY;
+        if (
+          (overflow === "auto" || overflow === "scroll") &&
+          scroller.scrollHeight > scroller.clientHeight + 1
+        )
+          break;
+        scroller = scroller.parentElement;
+      }
+      if (scroller && scroller !== root && Math.abs(delta) > 0.5)
+        scroller.scrollTop += delta / this._displayScale();
+      // The scroller clamped at its end: the step must at least stay in view.
+      if (scroller && scroller !== root) {
+        const box = scroller.getBoundingClientRect?.(),
+          rect = row.getBoundingClientRect();
+        if (box && rect.height <= box.height && (rect.top < box.top || rect.bottom > box.bottom))
+          row.scrollIntoView?.({ block: "nearest" });
+      }
+    }
+    if (focusSelector) root.querySelector(focusSelector)?.focus?.({ preventScroll: true });
+  }
   async _openRecipe(slug) {
     if (!slug) return;
     const previousModal = this._modal;
@@ -2681,6 +2717,7 @@ class MealieAtelierCard extends HTMLElement {
       await this._loadFeedback(this._detail);
       this._modal = "recipe";
       this._checkedSteps.clear();
+      this._peekSteps.clear();
       this._checkedIngredients.clear();
       this._cookIndex = 0;
       this._error = "";
@@ -3478,13 +3515,31 @@ class MealieAtelierCard extends HTMLElement {
       this._flash(this.t("uiBonAppetitEnjoyYourMeal"));
       return;
     }
-    if (action === "step-check") {
+    if (action === "step-check" || action === "step-done" || action === "step-peek") {
       // A link inside the step text opens its target and never toggles the step.
       if (event.target?.closest?.("a[href]")) return;
+      // Selecting text to copy it must not fold the step.
+      if (action === "step-check" && globalThis.getSelection?.()?.toString?.()) return;
       const n = Number(v);
-      if (this._checkedSteps.has(n)) this._checkedSteps.delete(n);
-      else this._checkedSteps.add(n);
-      this._render();
+      const done = this._checkedSteps.has(n),
+        peek = this._peekSteps.has(n);
+      if (action === "step-check") {
+        if (!done) this._checkedSteps.add(n);
+        else if (peek) this._peekSteps.delete(n);
+        else this._peekSteps.add(n);
+      } else if (action === "step-done") {
+        if (done) this._checkedSteps.delete(n);
+        else this._checkedSteps.add(n);
+        this._peekSteps.delete(n);
+      } else if (done) {
+        if (peek) this._peekSteps.delete(n);
+        else this._peekSteps.add(n);
+      }
+      this._keepStepAnchor(
+        n,
+        () => this._render(),
+        action === "step-check" ? null : `[data-action="${action}"][data-value="${n}"]`,
+      );
       return;
     }
     if (action === "page") {

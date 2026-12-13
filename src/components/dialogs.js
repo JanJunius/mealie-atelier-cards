@@ -151,7 +151,23 @@ export const dialogMethods = {
                 `<img class="step-photo" src="${esc(src)}" alt="${this.t("uiRecipeStepImageAlt", { step: i + 1 })}" loading="lazy" decoding="async">`,
             )
             .join("");
-          return `<div class="recipe-step-row" role="listitem">${sectionHeading}<div class="step ${this._checkedSteps.has(i) ? "active" : ""}" data-action="step-check" data-value="${i}"><button class="step-number step-toggle at-numeral" type="button" data-action="step-check" data-value="${i}" aria-pressed="${this._checkedSteps.has(i)}" aria-label="${esc(`${this.t("uiStep")} ${i + 1}`)}">${String(i + 1).padStart(2, "0")}</button><span class="step-copy">${summary ? `<strong class="step-summary">${inlineMarkdown(summary)}</strong>` : ""}<span class="step-text">${inlineMarkdown(instructionText(step))}</span>${photos ? `<span class="step-photos">${photos}</span>` : ""}</span></div>`;
+          const done = this._checkedSteps.has(i);
+          const peek = done && this._peekSteps.has(i);
+          const current =
+            !done &&
+            this._checkedSteps.size > 0 &&
+            i === steps.findIndex((_, k) => !this._checkedSteps.has(k));
+          const firstLine = plainMarkdown(summary || instructionText(step), { links: false })
+            .split(/\n/)[0]
+            .trim();
+          const copy =
+            done && !peek
+              ? `<span class="step-line">${esc(firstLine)}</span>`
+              : `${summary ? `<strong class="step-summary">${inlineMarkdown(summary)}</strong>` : ""}<span class="step-text">${inlineMarkdown(instructionText(step))}</span>${photos ? `<span class="step-photos">${photos}</span>` : ""}`;
+          const peekButton = done
+            ? `<button class="step-peek icon-btn" type="button" data-action="step-peek" data-value="${i}" aria-expanded="${peek}" aria-controls="step-copy-${i}" aria-label="${esc(this.t("stepShowFull", { step: i + 1 }))}">${icon("chevron", 16)}</button>`
+            : "";
+          return `<div class="recipe-step-row" role="listitem" data-step="${i}">${sectionHeading}<div class="step${done ? " is-done" : ""}${done && !peek ? " is-collapsed" : ""}${current ? " is-current" : ""}" data-action="step-check" data-value="${i}"><button class="step-number step-toggle at-numeral" type="button" data-action="step-done" data-value="${i}" aria-pressed="${done}" aria-label="${esc(this.t("stepDoneToggle", { step: i + 1 }))}"><span class="step-num">${String(i + 1).padStart(2, "0")}</span><span class="step-check" aria-hidden="true">${icon("check", 18)}</span></button><span class="step-copy" id="step-copy-${i}">${copy}</span>${peekButton}</div></div>`;
         })
         .join("");
       size = `large recipe-modal${this._recipeView() === "full" ? " is-full" : ""}`;

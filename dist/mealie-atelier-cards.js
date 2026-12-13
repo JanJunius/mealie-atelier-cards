@@ -1315,10 +1315,6 @@ ha-card {
   line-height: 1.65;
   cursor: pointer;
 }
-.atelier .step.active {
-  border-color: var(--ds-brand);
-  background: color-mix(in srgb, var(--at-accent) 8%, transparent);
-}
 .atelier .step-number {
   width: 24px;
   height: 24px;
@@ -2606,10 +2602,6 @@ ha-card {
   line-height: 1.65;
   gap: 17px;
 }
-.atelier .step.active {
-  border-color: var(--ds-brand);
-  background: none;
-}
 .atelier .step-number {
   border-radius: 50%;
   height: 30px;
@@ -3201,13 +3193,6 @@ ha-card {
   border: 1px solid var(--at-line);
   border-radius: 10px;
   background: var(--at-panel2);
-}
-.atelier .detail-cols .step.active {
-  border-color: color-mix(in srgb, var(--at-accent) 54%, var(--at-line));
-  background: color-mix(in srgb, var(--at-accent) 8%, var(--at-panel));
-}
-.atelier .detail-cols .step.active .step-text {
-  color: var(--at-ink);
 }
 .atelier .cook-step-section {
   font-size: 11px;
@@ -5446,21 +5431,6 @@ ha-card {
 .atelier .detail-cols .step:hover {
   border-color: color-mix(in srgb, var(--at-accent) 43%, var(--at-line));
   background: color-mix(in srgb, var(--at-accent) 9%, var(--at-panel));
-}
-.atelier .detail-cols .step.active {
-  background: color-mix(in srgb, var(--at-accent) 14%, var(--at-panel));
-  border-color: var(--ds-brand);
-  animation: at-step-select var(--ds-motion-enter) var(--at-spring) both;
-}
-@keyframes at-step-select {
-  from {
-    opacity: 0.78;
-    transform: translateY(4px) scale(0.99);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
 }
 .atelier .cook-stage {
   touch-action: pan-y;
@@ -15176,6 +15146,92 @@ ha-card {
 
 /* Recipe steps: done, folded and current states. */
 
+/* The first open step after a done one: the place to continue. */
+.atelier .detail-cols .step.is-current {
+  border-color: color-mix(in srgb, var(--at-accent) 54%, var(--at-line));
+  background: color-mix(in srgb, var(--at-accent) 8%, var(--at-panel));
+}
+.atelier .detail-cols .step.is-current .step-text {
+  color: var(--at-ink);
+}
+
+/* An open step shows its number, a done step a filled circle with a check. */
+.atelier .step-number .step-check {
+  display: none;
+}
+.atelier .detail-cols .step.is-done .step-number.step-toggle {
+  border-color: var(--ds-brand);
+  background: var(--ds-brand);
+  color: var(--ds-brand-foreground);
+}
+.atelier .detail-cols .step.is-done .step-num {
+  display: none;
+}
+.atelier .detail-cols .step.is-done .step-check {
+  display: inline-flex;
+}
+.atelier .detail-cols .step.is-done .step-copy {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* A done step folds to one line. */
+.atelier .detail-cols .step.is-collapsed {
+  align-items: center;
+  min-height: 48px;
+  padding-block: 6px;
+}
+.atelier .detail-cols .step.is-collapsed .step-copy {
+  grid-template-columns: minmax(0, 1fr);
+}
+.atelier .detail-cols .step.is-collapsed .step-line {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--at-sub);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+/* The disclosure control of a done step: a 44px target, the chevron points down when folded. */
+.atelier .detail-cols .step .step-peek {
+  flex: 0 0 44px;
+  align-self: center;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-block: -8px;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--at-sub);
+  cursor: pointer;
+}
+.atelier .detail-cols .step .step-peek svg {
+  transform: rotate(90deg);
+  transition: transform var(--at-fast);
+}
+.atelier .detail-cols .step .step-peek[aria-expanded="true"] svg {
+  transform: rotate(-90deg);
+}
+.atelier .detail-cols .step .step-peek:hover {
+  color: var(--at-ink);
+}
+.atelier .detail-cols .step .step-peek:focus-visible {
+  outline: 2px solid var(--at-accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .atelier .detail-cols .step .step-peek svg {
+    transition: none;
+  }
+}
+
 /* Collection: count line, favorites heart, paging and tile badge. */
 </style>`;
 // Every fetch signs image URLs anew (a 2 h signature). Reusing the first one per recipe photo keeps
@@ -15327,9 +15383,9 @@ function instructionText(row) {
   return typeof row === "string" ? row : row?.text || "";
 }
 /** Plain text for print and paper previews: drops the Markdown markers, keeps link targets as "label (url)". */
-function plainMarkdown(text) {
+function plainMarkdown(text, { links = true } = {}) {
   return String(text ?? "")
-    .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s()<>"']+)\)/g, "$1 ($2)")
+    .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s()<>"']+)\)/g, links ? "$1 ($2)" : "$1")
     .replace(/\*\*([^*\n]+?)\*\*/g, "$1")
     .replace(/(?<![\w*])\*([^*\s][^*\n]*?)\*(?![\w*])/g, "$1")
     .replace(/(?<!\w)_([^_\s][^_\n]*?)_(?!\w)/g, "$1");
@@ -15688,6 +15744,8 @@ class MealieAtelierCard extends HTMLElement {
     this._detail = null;
     this._cookIndex = 0;
     this._checkedSteps = new Set();
+    /** Done steps the reader expanded again (transient, never stored). */
+    this._peekSteps = new Set();
     this._checkedIngredients = new Set();
     this._busy = false;
     this._error = "";
@@ -17921,6 +17979,40 @@ class MealieAtelierCard extends HTMLElement {
     };
     requestAnimationFrame(() => requestAnimationFrame(restore));
   }
+  /**
+   * Run `render` and keep the top edge of step `i` where it was on screen, so folding or expanding a
+   * step above or at the reading position does not move the text. `focusSelector` gets focus back.
+   */
+  _keepStepAnchor(i, render, focusSelector) {
+    const root = this.shadowRoot;
+    const sel = `.recipe-step-row[data-step="${i}"]`;
+    const before = root.querySelector(sel)?.getBoundingClientRect?.().top;
+    render();
+    const row = root.querySelector(sel);
+    if (row && Number.isFinite(before)) {
+      const delta = row.getBoundingClientRect().top - before;
+      let scroller = row.parentElement;
+      while (scroller && scroller !== root) {
+        const overflow = globalThis.getComputedStyle?.(scroller)?.overflowY;
+        if (
+          (overflow === "auto" || overflow === "scroll") &&
+          scroller.scrollHeight > scroller.clientHeight + 1
+        )
+          break;
+        scroller = scroller.parentElement;
+      }
+      if (scroller && scroller !== root && Math.abs(delta) > 0.5)
+        scroller.scrollTop += delta / this._displayScale();
+      // The scroller clamped at its end: the step must at least stay in view.
+      if (scroller && scroller !== root) {
+        const box = scroller.getBoundingClientRect?.(),
+          rect = row.getBoundingClientRect();
+        if (box && rect.height <= box.height && (rect.top < box.top || rect.bottom > box.bottom))
+          row.scrollIntoView?.({ block: "nearest" });
+      }
+    }
+    if (focusSelector) root.querySelector(focusSelector)?.focus?.({ preventScroll: true });
+  }
   async _openRecipe(slug) {
     if (!slug) return;
     const previousModal = this._modal;
@@ -17933,6 +18025,7 @@ class MealieAtelierCard extends HTMLElement {
       await this._loadFeedback(this._detail);
       this._modal = "recipe";
       this._checkedSteps.clear();
+      this._peekSteps.clear();
       this._checkedIngredients.clear();
       this._cookIndex = 0;
       this._error = "";
@@ -18730,13 +18823,31 @@ class MealieAtelierCard extends HTMLElement {
       this._flash(this.t("uiBonAppetitEnjoyYourMeal"));
       return;
     }
-    if (action === "step-check") {
+    if (action === "step-check" || action === "step-done" || action === "step-peek") {
       // A link inside the step text opens its target and never toggles the step.
       if (event.target?.closest?.("a[href]")) return;
+      // Selecting text to copy it must not fold the step.
+      if (action === "step-check" && globalThis.getSelection?.()?.toString?.()) return;
       const n = Number(v);
-      if (this._checkedSteps.has(n)) this._checkedSteps.delete(n);
-      else this._checkedSteps.add(n);
-      this._render();
+      const done = this._checkedSteps.has(n),
+        peek = this._peekSteps.has(n);
+      if (action === "step-check") {
+        if (!done) this._checkedSteps.add(n);
+        else if (peek) this._peekSteps.delete(n);
+        else this._peekSteps.add(n);
+      } else if (action === "step-done") {
+        if (done) this._checkedSteps.delete(n);
+        else this._checkedSteps.add(n);
+        this._peekSteps.delete(n);
+      } else if (done) {
+        if (peek) this._peekSteps.delete(n);
+        else this._peekSteps.add(n);
+      }
+      this._keepStepAnchor(
+        n,
+        () => this._render(),
+        action === "step-check" ? null : `[data-action="${action}"][data-value="${n}"]`,
+      );
       return;
     }
     if (action === "page") {
@@ -20695,7 +20806,23 @@ const dialogMethods = {
                 `<img class="step-photo" src="${esc(src)}" alt="${this.t("uiRecipeStepImageAlt", { step: i + 1 })}" loading="lazy" decoding="async">`,
             )
             .join("");
-          return `<div class="recipe-step-row" role="listitem">${sectionHeading}<div class="step ${this._checkedSteps.has(i) ? "active" : ""}" data-action="step-check" data-value="${i}"><button class="step-number step-toggle at-numeral" type="button" data-action="step-check" data-value="${i}" aria-pressed="${this._checkedSteps.has(i)}" aria-label="${esc(`${this.t("uiStep")} ${i + 1}`)}">${String(i + 1).padStart(2, "0")}</button><span class="step-copy">${summary ? `<strong class="step-summary">${inlineMarkdown(summary)}</strong>` : ""}<span class="step-text">${inlineMarkdown(instructionText(step))}</span>${photos ? `<span class="step-photos">${photos}</span>` : ""}</span></div>`;
+          const done = this._checkedSteps.has(i);
+          const peek = done && this._peekSteps.has(i);
+          const current =
+            !done &&
+            this._checkedSteps.size > 0 &&
+            i === steps.findIndex((_, k) => !this._checkedSteps.has(k));
+          const firstLine = plainMarkdown(summary || instructionText(step), { links: false })
+            .split(/\n/)[0]
+            .trim();
+          const copy =
+            done && !peek
+              ? `<span class="step-line">${esc(firstLine)}</span>`
+              : `${summary ? `<strong class="step-summary">${inlineMarkdown(summary)}</strong>` : ""}<span class="step-text">${inlineMarkdown(instructionText(step))}</span>${photos ? `<span class="step-photos">${photos}</span>` : ""}`;
+          const peekButton = done
+            ? `<button class="step-peek icon-btn" type="button" data-action="step-peek" data-value="${i}" aria-expanded="${peek}" aria-controls="step-copy-${i}" aria-label="${esc(this.t("stepShowFull", { step: i + 1 }))}">${icon("chevron", 16)}</button>`
+            : "";
+          return `<div class="recipe-step-row" role="listitem" data-step="${i}">${sectionHeading}<div class="step${done ? " is-done" : ""}${done && !peek ? " is-collapsed" : ""}${current ? " is-current" : ""}" data-action="step-check" data-value="${i}"><button class="step-number step-toggle at-numeral" type="button" data-action="step-done" data-value="${i}" aria-pressed="${done}" aria-label="${esc(this.t("stepDoneToggle", { step: i + 1 }))}"><span class="step-num">${String(i + 1).padStart(2, "0")}</span><span class="step-check" aria-hidden="true">${icon("check", 18)}</span></button><span class="step-copy" id="step-copy-${i}">${copy}</span>${peekButton}</div></div>`;
         })
         .join("");
       size = `large recipe-modal${this._recipeView() === "full" ? " is-full" : ""}`;

@@ -573,10 +573,6 @@
   line-height: 1.65;
   gap: 17px;
 }
-.atelier .step.active {
-  border-color: var(--ds-brand);
-  background: none;
-}
 .atelier .step-number {
   border-radius: 50%;
   height: 30px;
@@ -1168,13 +1164,6 @@
   border: 1px solid var(--at-line);
   border-radius: 10px;
   background: var(--at-panel2);
-}
-.atelier .detail-cols .step.active {
-  border-color: color-mix(in srgb, var(--at-accent) 54%, var(--at-line));
-  background: color-mix(in srgb, var(--at-accent) 8%, var(--at-panel));
-}
-.atelier .detail-cols .step.active .step-text {
-  color: var(--at-ink);
 }
 .atelier .cook-step-section {
   font-size: 11px;

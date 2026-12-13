@@ -1225,21 +1225,6 @@
   border-color: color-mix(in srgb, var(--at-accent) 43%, var(--at-line));
   background: color-mix(in srgb, var(--at-accent) 9%, var(--at-panel));
 }
-.atelier .detail-cols .step.active {
-  background: color-mix(in srgb, var(--at-accent) 14%, var(--at-panel));
-  border-color: var(--ds-brand);
-  animation: at-step-select var(--ds-motion-enter) var(--at-spring) both;
-}
-@keyframes at-step-select {
-  from {
-    opacity: 0.78;
-    transform: translateY(4px) scale(0.99);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
 .atelier .cook-stage {
   touch-action: pan-y;
 }

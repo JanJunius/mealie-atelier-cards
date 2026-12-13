@@ -1,1 +1,87 @@
 /* Recipe steps: done, folded and current states. */
+
+/* The first open step after a done one: the place to continue. */
+.atelier .detail-cols .step.is-current {
+  border-color: color-mix(in srgb, var(--at-accent) 54%, var(--at-line));
+  background: color-mix(in srgb, var(--at-accent) 8%, var(--at-panel));
+}
+.atelier .detail-cols .step.is-current .step-text {
+  color: var(--at-ink);
+}
+
+/* An open step shows its number, a done step a filled circle with a check. */
+.atelier .step-number .step-check {
+  display: none;
+}
+.atelier .detail-cols .step.is-done .step-number.step-toggle {
+  border-color: var(--ds-brand);
+  background: var(--ds-brand);
+  color: var(--ds-brand-foreground);
+}
+.atelier .detail-cols .step.is-done .step-num {
+  display: none;
+}
+.atelier .detail-cols .step.is-done .step-check {
+  display: inline-flex;
+}
+.atelier .detail-cols .step.is-done .step-copy {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* A done step folds to one line. */
+.atelier .detail-cols .step.is-collapsed {
+  align-items: center;
+  min-height: 48px;
+  padding-block: 6px;
+}
+.atelier .detail-cols .step.is-collapsed .step-copy {
+  grid-template-columns: minmax(0, 1fr);
+}
+.atelier .detail-cols .step.is-collapsed .step-line {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--at-sub);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+/* The disclosure control of a done step: a 44px target, the chevron points down when folded. */
+.atelier .detail-cols .step .step-peek {
+  flex: 0 0 44px;
+  align-self: center;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-block: -8px;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--at-sub);
+  cursor: pointer;
+}
+.atelier .detail-cols .step .step-peek svg {
+  transform: rotate(90deg);
+  transition: transform var(--at-fast);
+}
+.atelier .detail-cols .step .step-peek[aria-expanded="true"] svg {
+  transform: rotate(-90deg);
+}
+.atelier .detail-cols .step .step-peek:hover {
+  color: var(--at-ink);
+}
+.atelier .detail-cols .step .step-peek:focus-visible {
+  outline: 2px solid var(--at-accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .atelier .detail-cols .step .step-peek svg {
+    transition: none;
+  }
+}
