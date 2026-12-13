@@ -23,6 +23,8 @@ function swappingCard(tops) {
   const card = makeCard(cards);
   const queue = [...tops];
   card.getBoundingClientRect = () => ({ top: queue.shift() });
+  // The queue holds only the drift measurements; display-size.test.mjs covers the host width read.
+  card._applyDisplayScale = () => false;
   const root = card.shadowRoot;
   const query = root.querySelector;
   root.querySelector = (selector) =>

@@ -708,6 +708,14 @@ class MealieAtelierCard extends HTMLElement {
         this._render();
     };
     this._schemeQuery?.addEventListener?.("change", this._boundScheme);
+    // A wider or narrower host can change the capped display scale; CSS follows the property, and
+    // a render brings the measured geometry (nav rail, week strip) along.
+    if (typeof ResizeObserver === "function" && !this._hostSizeObserver) {
+      this._hostSizeObserver = new ResizeObserver(() => {
+        if (this._applyDisplayScale() && this.isConnected) this._render();
+      });
+      this._hostSizeObserver.observe(this);
+    }
     this._render();
     this._timerHandle = setInterval(() => this._tickTimers(), 1000);
     // BEGIN feature H: offline queue replay on connect
@@ -719,6 +727,8 @@ class MealieAtelierCard extends HTMLElement {
     }
   }
   disconnectedCallback() {
+    this._hostSizeObserver?.disconnect();
+    this._hostSizeObserver = null;
     this._unwatchModalBar();
     this._unwatchStepSizing();
     // BEGIN feature H: offline queue listener
@@ -816,9 +826,28 @@ class MealieAtelierCard extends HTMLElement {
       (this._design.kiosk_mode === true ? "large" : "normal");
     return Object.hasOwn(DISPLAY_SCALES, size) ? size : "normal";
   }
-  /** Effective zoom of the card host; the display size lane sets _zoomScale, until then it is 1. */
+  /** Effective zoom of the card host, set by _applyDisplayScale. */
   _displayScale() {
     return this._zoomScale || 1;
+  }
+  /**
+   * Scales the whole card with CSS zoom on its host (--at-zoom). The scale never lays the card out
+   * narrower than MIN_LAYOUT_WIDTH, so a phone grows less than a tablet. The host's own width is
+   * measured outside the zoom and does not change with it. Returns true when the scale changed.
+   */
+  _applyDisplayScale() {
+    const chosen = DISPLAY_SCALES[this._displaySize()];
+    const visual = this.getBoundingClientRect?.().width || 0;
+    const scale =
+      Math.round(
+        (visual > 0 ? Math.max(1, Math.min(chosen, visual / MIN_LAYOUT_WIDTH)) : chosen) * 1000,
+      ) / 1000;
+    if (scale === this._displayScale()) return false;
+    this._zoomScale = scale;
+    // An unscaled card carries no property at all and renders exactly as before.
+    if (scale === 1) this.style?.removeProperty("--at-zoom");
+    else this.style?.setProperty("--at-zoom", String(scale));
+    return true;
   }
   _recipeView() {
     return this._design.recipe_view === "full" ? "full" : "window";
@@ -1405,14 +1434,16 @@ class MealieAtelierCard extends HTMLElement {
     const rail = this.shadowRoot?.querySelector(".sidebar .nav");
     const selected = rail?.querySelector('[data-action="nav"].active');
     if (!rail || !selected) return;
+    // Rects are visual px, scroll offsets and NAV_EDGE are the zoomed card's own px.
+    const s = this._displayScale();
     const r = rail.getBoundingClientRect(),
       a = selected.getBoundingClientRect();
     const more = rail.scrollWidth - rail.clientWidth - rail.scrollLeft > 1;
-    if (a.left >= r.left - 0.5 && a.right <= r.right - (more ? NAV_EDGE : 0) + 0.5) {
+    if (a.left >= r.left - 0.5 && a.right <= r.right - (more ? NAV_EDGE * s : 0) + 0.5) {
       this._syncNavHints(rail);
       return;
     }
-    rail.scrollLeft += a.left - r.left - NAV_EDGE;
+    rail.scrollLeft += (a.left - r.left) / s - NAV_EDGE;
     this._syncNavHints(rail);
   }
   /** Put the trailing rail space of the replaced rail on the new one right after a render. */
@@ -1432,8 +1463,10 @@ class MealieAtelierCard extends HTMLElement {
       let needed = 0;
       if (natural > 1) {
         const r = rail.getBoundingClientRect();
+        const s = this._displayScale();
         for (const tab of rail.querySelectorAll("button")) {
-          const start = tab.getBoundingClientRect().left - r.left + rail.scrollLeft - NAV_EDGE;
+          const start =
+            (tab.getBoundingClientRect().left - r.left) / s + rail.scrollLeft - NAV_EDGE;
           if (start >= natural - 0.5) {
             needed = Math.ceil(Math.max(0, start - natural));
             break;
@@ -1465,12 +1498,15 @@ class MealieAtelierCard extends HTMLElement {
     let fade = NAV_EDGE;
     if (max > 1 && rail.scrollLeft < max - 1) {
       const r = rail.getBoundingClientRect();
+      // In the card's own px: --nav-fade is a length inside the zoom.
+      const s = this._displayScale();
+      const width = r.width / s;
       let lastWhole = 0;
       for (const tab of rail.querySelectorAll?.("button") || []) {
-        const right = tab.getBoundingClientRect().right - r.left;
-        if (right <= r.width + 0.5 && right > lastWhole) lastWhole = right;
+        const right = (tab.getBoundingClientRect().right - r.left) / s;
+        if (right <= width + 0.5 && right > lastWhole) lastWhole = right;
       }
-      fade = Math.max(NAV_EDGE, Math.ceil(r.width - lastWhole));
+      fade = Math.max(NAV_EDGE, Math.ceil(width - lastWhole));
     }
     const value = `${fade}px`;
     if (rail.style.getPropertyValue?.("--nav-fade") !== value)
@@ -1491,7 +1527,7 @@ class MealieAtelierCard extends HTMLElement {
       if (typeof getComputedStyle !== "function") return;
       if (!/(auto|scroll)/.test(getComputedStyle(node).overflowY)) continue;
       if (node.scrollHeight <= node.clientHeight + 1) continue;
-      node.scrollTop += Math.ceil(box.bottom - barBox.top) + 8;
+      node.scrollTop += Math.ceil((box.bottom - barBox.top) / this._displayScale()) + 8;
       return;
     }
   }
@@ -1711,6 +1747,8 @@ class MealieAtelierCard extends HTMLElement {
       this._renderDeferred = true;
       return;
     }
+    // Before any markup: container queries resolve against the zoomed width in the same frame.
+    this._applyDisplayScale();
     // Hold the wake lock only while cook mode is open and the user keeps the toggle on.
     this._wakeLock.set(this._modal === "cook" && this._design.keep_awake !== false);
     const d = this._design,

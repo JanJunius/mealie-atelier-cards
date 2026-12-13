@@ -53,10 +53,12 @@ export const recipePickerMethods = {
       // plan dialog preselects its first recipe) keeps the dialog at its top and scrolls just the list.
       if (reveal) option.scrollIntoView?.({ block: "nearest" });
       else if (list.scrollHeight > list.clientHeight) {
+        // Rects are visual px, scrollTop is the zoomed card's own px.
+        const s = this._displayScale?.() || 1;
         const o = option.getBoundingClientRect();
         const l = list.getBoundingClientRect();
-        if (o.top < l.top) list.scrollTop -= l.top - o.top;
-        else if (o.bottom > l.bottom) list.scrollTop += o.bottom - l.bottom;
+        if (o.top < l.top) list.scrollTop -= (l.top - o.top) / s;
+        else if (o.bottom > l.bottom) list.scrollTop += (o.bottom - l.bottom) / s;
       }
     });
   },

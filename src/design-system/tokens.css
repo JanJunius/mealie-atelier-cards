@@ -3,6 +3,8 @@
 :host {
   font-feature-settings: "lnum";
   container: atelier-card / inline-size;
+  /* Display size: the card sets --at-zoom on its host; viewport units are divided by it at build time. */
+  zoom: var(--at-zoom, 1);
   --ds-space-0: 0;
   --ds-space-1: 4px;
   --ds-space-2: 8px;
@@ -143,4 +145,12 @@
   --ds-sidebar-end: #e9e3dd;
   --ds-shell-elevation: 0 12px 32px rgba(20, 32, 26, 0.065);
   --ds-shadow-panel: 0 15px 40px rgba(20, 32, 26, 0.055);
+}
+
+/* The printed page never scales with the display size. !important beats the inline --at-zoom on the
+   host, so the zoom and every viewport length divided by it both fall back to 1. */
+@media print {
+  :host {
+    --at-zoom: 1 !important;
+  }
 }

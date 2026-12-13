@@ -447,7 +447,7 @@ ha-card {
   border: 0;
   border-radius: 0;
   box-shadow: none;
-  min-height: calc(100vh - var(--header-height, 56px));
+  min-height: calc(calc(100vh / var(--at-zoom, 1)) - var(--header-height, 56px));
 }
 .atelier.panel > .shell {
   min-height: inherit;
@@ -628,7 +628,7 @@ ha-card {
   margin: 0;
 }
 .atelier h1 {
-  font-size: clamp(29px, 3vw, 49px);
+  font-size: clamp(29px, calc(3vw / var(--at-zoom, 1)), 49px);
   font-weight: 760;
   letter-spacing: -2.2px;
   line-height: 1.08;
@@ -751,7 +751,7 @@ ha-card {
     0 1px 14px rgba(var(--at-t-14201a, 20, 32, 26), 0.6);
 }
 .atelier .hero h2 {
-  font-size: clamp(22px, 2.7vw, 35px);
+  font-size: clamp(22px, calc(2.7vw / var(--at-zoom, 1)), 35px);
   max-width: 420px;
   letter-spacing: -1.25px;
   line-height: 1.12;
@@ -1244,7 +1244,7 @@ ha-card {
   border: 1px solid var(--at-line);
   border-radius: 24px;
   width: min(720px, 100%);
-  max-height: min(90vh, 940px);
+  max-height: min(calc(90vh / var(--at-zoom, 1)), 940px);
   overflow-y: auto;
   box-shadow: 0 32px 110px #0009;
   position: relative;
@@ -1343,7 +1343,7 @@ ha-card {
   color: var(--ds-brand-text);
 }
 .atelier .cook-stage h2 {
-  font-size: clamp(24px, 3.5vw, 37px);
+  font-size: clamp(24px, calc(3.5vw / var(--at-zoom, 1)), 37px);
   line-height: 1.32;
   max-width: 590px;
 }
@@ -1704,7 +1704,7 @@ ha-card {
   padding-right: 64px;
 }
 .atelier .editor-lead h2 {
-  font-size: clamp(26px, 3vw, 35px);
+  font-size: clamp(26px, calc(3vw / var(--at-zoom, 1)), 35px);
   letter-spacing: -1.3px;
   line-height: 1.15;
   margin: 8px 0;
@@ -2128,7 +2128,7 @@ ha-card {
   letter-spacing: 0.2px;
 }
 .atelier .main {
-  padding: clamp(25px, 3.7vw, 54px);
+  padding: clamp(25px, calc(3.7vw / var(--at-zoom, 1)), 54px);
 }
 .atelier .topbar {
   border-bottom: 1px solid var(--at-line);
@@ -2156,7 +2156,7 @@ ha-card {
 }
 .atelier .intro h1 {
   font-family: var(--at-serif);
-  font-size: clamp(39px, 4.4vw, 64px);
+  font-size: clamp(39px, calc(4.4vw / var(--at-zoom, 1)), 64px);
   font-weight: 400;
   line-height: 1.02;
   letter-spacing: -2.6px;
@@ -2211,7 +2211,7 @@ ha-card {
 }
 .atelier .hero h2 {
   font-family: var(--at-serif);
-  font-size: clamp(36px, 3.7vw, 57px);
+  font-size: clamp(36px, calc(3.7vw / var(--at-zoom, 1)), 57px);
   font-weight: 400;
   letter-spacing: -1.9px;
   line-height: 1.03;
@@ -2301,7 +2301,7 @@ ha-card {
 }
 .atelier .heading h2 {
   font-family: var(--at-serif);
-  font-size: clamp(25px, 2.6vw, 35px);
+  font-size: clamp(25px, calc(2.6vw / var(--at-zoom, 1)), 35px);
   font-weight: 400;
   letter-spacing: -0.9px;
   line-height: 1.12;
@@ -2423,7 +2423,7 @@ ha-card {
 }
 .atelier .tile-body h3 {
   font-family: var(--at-serif);
-  font-size: clamp(17px, 1.65vw, 23px);
+  font-size: clamp(17px, calc(1.65vw / var(--at-zoom, 1)), 23px);
   font-weight: 400;
   letter-spacing: -0.6px;
   line-height: 1.19;
@@ -2514,7 +2514,7 @@ ha-card {
 }
 .atelier .modal {
   border-radius: 23px;
-  max-height: min(94dvh, 1050px);
+  max-height: min(calc(94dvh / var(--at-zoom, 1)), 1050px);
   width: min(750px, 100%);
   box-shadow: 0 50px 140px rgba(0, 0, 0, 0.62);
 }
@@ -2559,7 +2559,7 @@ ha-card {
 .atelier .modal .modal-content > h2 {
   font-family: var(--at-serif);
   font-weight: 400;
-  font-size: clamp(33px, 3.6vw, 52px);
+  font-size: clamp(33px, calc(3.6vw / var(--at-zoom, 1)), 52px);
   line-height: 1.06;
   letter-spacing: -1.6px;
   margin-top: 13px;
@@ -2706,7 +2706,7 @@ ha-card {
 }
 .atelier .cook-stage h2 {
   font-family: var(--at-serif);
-  font-size: clamp(28px, 2.9vw, 42px);
+  font-size: clamp(28px, calc(2.9vw / var(--at-zoom, 1)), 42px);
   line-height: 1.19;
   font-weight: 400;
   letter-spacing: -0.9px;
@@ -2735,7 +2735,7 @@ ha-card {
 }
 .atelier .editor-lead h2 {
   font-family: var(--at-serif);
-  font-size: clamp(32px, 3vw, 43px);
+  font-size: clamp(32px, calc(3vw / var(--at-zoom, 1)), 43px);
   font-weight: 400;
   letter-spacing: -1.2px;
   max-width: 660px;
@@ -2878,7 +2878,7 @@ ha-card {
     margin: 3px 0 25px;
   }
   .atelier .intro h1 {
-    font-size: clamp(37px, 10.5vw, 56px);
+    font-size: clamp(37px, calc(10.5vw / var(--at-zoom, 1)), 56px);
     letter-spacing: -1.7px;
   }
   .atelier .intro .muted {
@@ -2908,7 +2908,7 @@ ha-card {
     gap: 9px;
   }
   .atelier .hero h2 {
-    font-size: clamp(29px, 7.5vw, 42px);
+    font-size: clamp(29px, calc(7.5vw / var(--at-zoom, 1)), 42px);
     max-width: 310px;
   }
   .atelier .hero p {
@@ -2956,7 +2956,7 @@ ha-card {
     display: none;
   }
   .atelier .recipe-grid.is-featured .recipe-tile {
-    flex: 0 0 min(70vw, 265px);
+    flex: 0 0 min(calc(70vw / var(--at-zoom, 1)), 265px);
     scroll-snap-align: start;
   }
   .atelier .recipe-grid.is-featured .tile-image {
@@ -2995,7 +2995,7 @@ ha-card {
   }
   .atelier .modal {
     width: 100%;
-    max-height: 95dvh;
+    max-height: calc(95dvh / var(--at-zoom, 1));
     border-radius: 20px;
   }
   .atelier .modal.large {
@@ -3258,7 +3258,7 @@ ha-card {
 .atelier .cook-step-photo {
   display: block;
   width: 100%;
-  height: clamp(170px, 38vw, 300px);
+  height: clamp(170px, calc(38vw / var(--at-zoom, 1)), 300px);
   max-height: 300px;
   aspect-ratio: 3/2;
   object-fit: cover;
@@ -3299,7 +3299,7 @@ ha-card {
     border-radius: 13px;
   }
   .atelier .cook-step-photo {
-    height: clamp(170px, 48vw, 240px);
+    height: clamp(170px, calc(48vw / var(--at-zoom, 1)), 240px);
     max-height: 240px;
   }
 }
@@ -3308,7 +3308,7 @@ ha-card {
 .atelier .nutrition-studio .editor-lead h2,
 .atelier .journal-studio h2 {
   font-family: var(--at-serif);
-  font-size: clamp(31px, 3.4vw, 49px);
+  font-size: clamp(31px, calc(3.4vw / var(--at-zoom, 1)), 49px);
   letter-spacing: -1.7px;
   font-weight: 500;
 }
@@ -3698,7 +3698,7 @@ ha-card {
 }
 .atelier .studio-daily h2 {
   font-family: Georgia, serif;
-  font-size: clamp(22px, 2.6vw, 30px);
+  font-size: clamp(22px, calc(2.6vw / var(--at-zoom, 1)), 30px);
   line-height: 1.1;
   font-weight: 400;
   margin: 12px 0 8px;
@@ -3728,7 +3728,7 @@ ha-card {
 }
 .atelier .studio-top h1 {
   font:
-    normal clamp(34px, 4.7vw, 62px) / 1.03 Georgia,
+    normal clamp(34px, calc(4.7vw / var(--at-zoom, 1)), 62px) / 1.03 Georgia,
     serif;
   letter-spacing: -2px;
   margin: 13px 0 14px;
@@ -3764,7 +3764,7 @@ ha-card {
 }
 .atelier .studio-panel h2 {
   font-family: Georgia, serif;
-  font-size: clamp(23px, 2vw, 30px);
+  font-size: clamp(23px, calc(2vw / var(--at-zoom, 1)), 30px);
   margin: 9px 0 13px;
 }
 .atelier .studio-panel h3 {
@@ -4146,7 +4146,7 @@ ha-card {
   border: 0;
   border-radius: 0;
   box-shadow: none;
-  min-height: 95vh;
+  min-height: calc(95vh / var(--at-zoom, 1));
 }
 .atelier.kiosk .shell {
   display: flex;
@@ -4191,7 +4191,7 @@ ha-card {
   margin: auto;
 }
 .atelier.kiosk .cook-step-text {
-  font-size: clamp(23px, 3vw, 37px);
+  font-size: clamp(23px, calc(3vw / var(--at-zoom, 1)), 37px);
 }
 .atelier.kiosk .cook-action,
 .atelier.kiosk .studio-cook-tools .btn {
@@ -4529,7 +4529,7 @@ ha-card {
   pointer-events: none;
 }
 .atelier .studio-daily h2 {
-  font-size: clamp(26px, 3.2vw, 38px);
+  font-size: clamp(26px, calc(3.2vw / var(--at-zoom, 1)), 38px);
 }
 .atelier .studio-panel,
 .atelier .today-panel,
@@ -4601,7 +4601,7 @@ ha-card {
   line-height: 1.55;
 }
 .atelier .studio-suggestion-copy strong {
-  font-size: clamp(19px, 1.65vw, 23px);
+  font-size: clamp(19px, calc(1.65vw / var(--at-zoom, 1)), 23px);
 }
 .atelier .studio-panel p,
 .atelier .studio-muted {
@@ -4751,7 +4751,7 @@ ha-card {
   z-index: 5;
 }
 .atelier .modal .cook-layout {
-  min-height: min(780px, 82vh);
+  min-height: min(780px, calc(82vh / var(--at-zoom, 1)));
 }
 .atelier .cook-stage h2 {
   animation: at-view-enter var(--ds-motion-enter) var(--at-ease) backwards;
@@ -4822,8 +4822,8 @@ ha-card {
 }
 /* Command palette: truly keyboard usable, with categories rather than another settings screen. */
 .atelier .modal.command {
-  width: min(620px, calc(100vw - 38px));
-  max-height: min(80vh, 760px);
+  width: min(620px, calc(calc(100vw / var(--at-zoom, 1)) - 38px));
+  max-height: min(calc(80vh / var(--at-zoom, 1)), 760px);
   border-radius: 23px;
   padding: 0;
   overflow: hidden;
@@ -4899,7 +4899,7 @@ ha-card {
   text-transform: uppercase;
 }
 .atelier .command-conversion strong {
-  font-size: clamp(22px, 4vw, 30px);
+  font-size: clamp(22px, calc(4vw / var(--at-zoom, 1)), 30px);
   font-weight: 620;
   letter-spacing: -0.035em;
   line-height: 1.2;
@@ -4922,7 +4922,7 @@ ha-card {
   font-weight: 800;
 }
 .atelier .command-list {
-  max-height: min(50vh, 440px);
+  max-height: min(calc(50vh / var(--at-zoom, 1)), 440px);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -5002,7 +5002,7 @@ ha-card {
     center / 16px no-repeat;
 }
 .atelier .command-live {
-  max-height: min(58vh, 500px);
+  max-height: min(calc(58vh / var(--at-zoom, 1)), 500px);
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -5248,7 +5248,7 @@ ha-card {
     padding: 21px;
   }
   .atelier .studio-top h1 {
-    font-size: clamp(36px, 8vw, 48px);
+    font-size: clamp(36px, calc(8vw / var(--at-zoom, 1)), 48px);
   }
   .atelier .recipe-tile:hover {
     transform: none;
@@ -5260,8 +5260,8 @@ ha-card {
     scroll-snap-align: start;
   }
   .atelier .modal.command {
-    width: calc(100vw - 18px);
-    max-height: 86dvh;
+    width: calc(calc(100vw / var(--at-zoom, 1)) - 18px);
+    max-height: calc(86dvh / var(--at-zoom, 1));
   }
   .atelier .modal.command .command-content {
     padding: 19px 16px;
@@ -5279,8 +5279,8 @@ ha-card {
 }
 @media (max-width: 520px) {
   .atelier .modal.command {
-    width: min(100vw - 20px, 620px);
-    max-height: min(86vh, 760px);
+    width: min(calc(100vw / var(--at-zoom, 1)) - 20px, 620px);
+    max-height: min(calc(86vh / var(--at-zoom, 1)), 760px);
     border-radius: 19px;
   }
   .atelier .command-content {
@@ -5318,7 +5318,7 @@ ha-card {
     padding: 19px 15px 45px;
   }
   .atelier .hero h2 {
-    font-size: clamp(30px, 8.2vw, 39px);
+    font-size: clamp(30px, calc(8.2vw / var(--at-zoom, 1)), 39px);
   }
   .atelier .studio-formline {
     grid-template-columns: 1fr;
@@ -5493,7 +5493,7 @@ ha-card {
     gap: 12px;
   }
   .atelier .view-stage[data-view="mealplan"] .heading h2 {
-    font-size: clamp(29px, 7vw, 38px);
+    font-size: clamp(29px, calc(7vw / var(--at-zoom, 1)), 38px);
     line-height: 1.05;
   }
   .atelier .view-stage[data-view="mealplan"] .heading .toolbar {
@@ -5552,7 +5552,7 @@ ha-card {
     gap: 11px;
   }
   .atelier .cook-stage h2 {
-    font-size: clamp(27px, 6.9vw, 32px);
+    font-size: clamp(27px, calc(6.9vw / var(--at-zoom, 1)), 32px);
   }
   .atelier .cook-actions {
     order: 3;
@@ -5654,8 +5654,8 @@ ha-card {
   color: var(--at-ink, #f5f2ea);
   background: var(--at-surface, rgb(var(--at-t-121c17, 18, 28, 23)));
   box-shadow: 0 30px 110px rgba(0, 0, 0, 0.48);
-  width: min(490px, calc(100vw - 30px));
-  max-height: min(85dvh, 680px);
+  width: min(490px, calc(calc(100vw / var(--at-zoom, 1)) - 30px));
+  max-height: min(calc(85dvh / var(--at-zoom, 1)), 680px);
   padding: 0;
   overflow: auto;
   animation: at-dialog-enter var(--ds-motion-enter) var(--ds-motion-spring) both;
@@ -5676,7 +5676,7 @@ ha-card {
 }
 .at-premium-dialog h2 {
   font:
-    normal clamp(25px, 5vw, 34px) / 1.15 Georgia,
+    normal clamp(25px, calc(5vw / var(--at-zoom, 1)), 34px) / 1.15 Georgia,
     serif;
   margin: 0;
 }
@@ -6043,7 +6043,7 @@ ha-card {
     margin: 3px 0 25px;
   }
   .atelier .intro h1 {
-    font-size: clamp(37px, 10.5vw, 56px);
+    font-size: clamp(37px, calc(10.5vw / var(--at-zoom, 1)), 56px);
     letter-spacing: -1.7px;
   }
   .atelier .intro .muted {
@@ -6073,7 +6073,7 @@ ha-card {
     gap: 9px;
   }
   .atelier .hero h2 {
-    font-size: clamp(29px, 7.5vw, 42px);
+    font-size: clamp(29px, calc(7.5vw / var(--at-zoom, 1)), 42px);
     max-width: 310px;
   }
   .atelier .hero p {
@@ -6121,7 +6121,7 @@ ha-card {
     display: none;
   }
   .atelier .recipe-grid.is-featured .recipe-tile {
-    flex: 0 0 min(70vw, 265px);
+    flex: 0 0 min(calc(70vw / var(--at-zoom, 1)), 265px);
     scroll-snap-align: start;
   }
   .atelier .recipe-grid.is-featured .tile-image {
@@ -6160,7 +6160,7 @@ ha-card {
   }
   .atelier .modal {
     width: 100%;
-    max-height: 95dvh;
+    max-height: calc(95dvh / var(--at-zoom, 1));
     border-radius: 20px;
   }
   .atelier .modal.large {
@@ -6421,7 +6421,7 @@ ha-card {
     padding: 21px;
   }
   .atelier .studio-top h1 {
-    font-size: clamp(36px, 8vw, 48px);
+    font-size: clamp(36px, calc(8vw / var(--at-zoom, 1)), 48px);
   }
   .atelier .recipe-tile:hover {
     transform: none;
@@ -6433,8 +6433,8 @@ ha-card {
     scroll-snap-align: start;
   }
   .atelier .modal.command {
-    width: calc(100vw - 18px);
-    max-height: 86dvh;
+    width: calc(calc(100vw / var(--at-zoom, 1)) - 18px);
+    max-height: calc(86dvh / var(--at-zoom, 1));
   }
   .atelier .modal.command .command-content {
     padding: 19px 16px;
@@ -6455,7 +6455,7 @@ ha-card {
     padding: 19px 15px 45px;
   }
   .atelier .hero h2 {
-    font-size: clamp(30px, 8.2vw, 39px);
+    font-size: clamp(30px, calc(8.2vw / var(--at-zoom, 1)), 39px);
   }
   .atelier .studio-formline {
     grid-template-columns: 1fr;
@@ -6517,7 +6517,7 @@ ha-card {
     gap: 12px;
   }
   .atelier .view-stage[data-view="mealplan"] .heading h2 {
-    font-size: clamp(29px, 7vw, 38px);
+    font-size: clamp(29px, calc(7vw / var(--at-zoom, 1)), 38px);
     line-height: 1.05;
   }
   .atelier .view-stage[data-view="mealplan"] .heading .toolbar {
@@ -6579,7 +6579,7 @@ ha-card {
     order: 3;
   }
   .atelier .cook-stage h2 {
-    font-size: clamp(27px, 6.9vw, 32px);
+    font-size: clamp(27px, calc(6.9vw / var(--at-zoom, 1)), 32px);
   }
   .atelier .cook-actions {
     order: 3;
@@ -6711,6 +6711,8 @@ ha-card {
 :host {
   font-feature-settings: "lnum";
   container: atelier-card / inline-size;
+  /* Display size: the card sets --at-zoom on its host; viewport units are divided by it at build time. */
+  zoom: var(--at-zoom, 1);
   --ds-space-0: 0;
   --ds-space-1: 4px;
   --ds-space-2: 8px;
@@ -6851,6 +6853,14 @@ ha-card {
   --ds-sidebar-end: #e9e3dd;
   --ds-shell-elevation: 0 12px 32px rgba(20, 32, 26, 0.065);
   --ds-shadow-panel: 0 15px 40px rgba(20, 32, 26, 0.055);
+}
+
+/* The printed page never scales with the display size. !important beats the inline --at-zoom on the
+   host, so the zoom and every viewport length divided by it both fall back to 1. */
+@media print {
+  :host {
+    --at-zoom: 1 !important;
+  }
 }
 
 /* Layout primitives use container width, not the browser viewport. */
@@ -7431,7 +7441,7 @@ ha-card {
    edges without turning .atelier into a scroll container, which would pin sticky children to it. */
 :host([data-web-app]) .atelier {
   overflow: clip;
-  min-height: 100dvh;
+  min-height: calc(100dvh / var(--at-zoom, 1));
   border-block: 0;
   border-radius: 0;
 }
@@ -7443,7 +7453,7 @@ ha-card {
     position: sticky;
     top: 0;
     align-self: flex-start;
-    height: 100dvh;
+    height: calc(100dvh / var(--at-zoom, 1));
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -8206,14 +8216,14 @@ ha-card {
   padding: 2px 8px;
 }
 .atelier .cook-stage h2.cook-stage--long {
-  font-size: clamp(20px, 3.4vw, 28px);
+  font-size: clamp(20px, calc(3.4vw / var(--at-zoom, 1)), 28px);
   line-height: 1.3;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
 /* A paragraph of 320 characters or more must not push the timers and buttons off the screen. */
 .atelier .cook-stage h2.cook-stage--long.cook-stage--xlong {
-  font-size: clamp(17px, 2.4vw, 21px);
+  font-size: clamp(17px, calc(2.4vw / var(--at-zoom, 1)), 21px);
   line-height: 1.4;
 }
 .atelier .print-section-heading {
@@ -9597,7 +9607,7 @@ ha-card {
 .atelier .modal {
   border-radius: var(--ds-radius-xl);
   max-width: 100%;
-  max-height: min(92dvh, 1040px);
+  max-height: min(calc(92dvh / var(--at-zoom, 1)), 1040px);
   overscroll-behavior-y: contain;
   scrollbar-width: thin;
 }
@@ -10001,7 +10011,7 @@ ha-card {
   }
   .atelier .modal {
     border-radius: 19px;
-    max-height: calc(100dvh - 22px);
+    max-height: calc(calc(100dvh / var(--at-zoom, 1)) - 22px);
   }
   .atelier .modal-content {
     padding: 24px 20px;
@@ -10212,7 +10222,7 @@ ha-card {
   }
   .atelier .modal .cook-step-figure img {
     width: 100%;
-    height: clamp(170px, 48vw, 240px);
+    height: clamp(170px, calc(48vw / var(--at-zoom, 1)), 240px);
     max-height: 240px;
     object-fit: cover;
     object-position: center 45%;
@@ -10224,13 +10234,13 @@ ha-card {
     padding: 8px;
   }
   .atelier .modal {
-    max-height: calc(100dvh - 16px);
+    max-height: calc(calc(100dvh / var(--at-zoom, 1)) - 16px);
   }
   .atelier .modal.large:has(> .modal-hero) {
     display: grid;
     grid-template-columns: minmax(170px, 0.76fr) minmax(0, 1.24fr);
     width: min(100%, 900px);
-    height: calc(100dvh - 16px);
+    height: calc(calc(100dvh / var(--at-zoom, 1)) - 16px);
     overflow: hidden;
   }
   .atelier .modal.large:has(> .modal-hero) > .modal-hero {
@@ -10253,7 +10263,7 @@ ha-card {
     margin: 0;
   }
   .atelier .modal.large:has(> .modal-hero) .modal-content > h2 {
-    font-size: clamp(23px, 3.5vw, 31px);
+    font-size: clamp(23px, calc(3.5vw / var(--at-zoom, 1)), 31px);
   }
   .atelier .modal.large:has(> .modal-hero) .detail-cols {
     grid-template-columns: minmax(0, 1fr);
@@ -10266,7 +10276,7 @@ ha-card {
   }
   .atelier .modal.large:has(.cook-layout) {
     width: min(100%, 1050px);
-    max-height: calc(100dvh - 16px);
+    max-height: calc(calc(100dvh / var(--at-zoom, 1)) - 16px);
     overflow-y: auto;
     overscroll-behavior-y: contain;
   }
@@ -10289,7 +10299,7 @@ ha-card {
     gap: 9px;
   }
   .atelier .cook-stage h2 {
-    font-size: clamp(23px, 3.8vw, 31px);
+    font-size: clamp(23px, calc(3.8vw / var(--at-zoom, 1)), 31px);
     line-height: 1.16;
   }
   .atelier .cook-stage .cook-step-detail {
@@ -10324,13 +10334,13 @@ ha-card {
     padding: 12px;
   }
   .atelier .modal {
-    max-height: calc(100dvh - 24px);
+    max-height: calc(calc(100dvh / var(--at-zoom, 1)) - 24px);
   }
   .atelier .modal.large:has(> .modal-hero) {
     display: grid;
     grid-template-columns: minmax(260px, 0.82fr) minmax(0, 1.18fr);
     width: min(100%, 1050px);
-    height: min(82dvh, 680px);
+    height: min(calc(82dvh / var(--at-zoom, 1)), 680px);
     overflow: hidden;
   }
   .atelier .modal.large:has(> .modal-hero) > .modal-hero {
@@ -10385,7 +10395,7 @@ ha-card {
     gap: 10px;
   }
   .atelier .cook-stage h2 {
-    font-size: clamp(25px, 3.2vw, 34px);
+    font-size: clamp(25px, calc(3.2vw / var(--at-zoom, 1)), 34px);
   }
   .atelier .cook-step-figure img {
     max-height: 175px;
@@ -10597,7 +10607,7 @@ ha-card {
 
 @media (orientation: portrait) and (max-height: 680px) {
   .atelier .modal:has(.cook-layout) {
-    max-height: calc(100dvh - 16px);
+    max-height: calc(calc(100dvh / var(--at-zoom, 1)) - 16px);
   }
   .atelier .modal:has(.cook-layout) .cook-visual {
     min-height: 128px;
@@ -10616,11 +10626,11 @@ ha-card {
     padding-top: 14px;
   }
   .atelier .modal:has(.cook-layout) .cook-stage h2:not(.cook-stage--long) {
-    font-size: clamp(23px, 6vw, 28px);
+    font-size: clamp(23px, calc(6vw / var(--at-zoom, 1)), 28px);
     line-height: 1.15;
   }
   .atelier .modal:has(.cook-layout) .cook-step-photo {
-    height: clamp(136px, 30vw, 160px);
+    height: clamp(136px, calc(30vw / var(--at-zoom, 1)), 160px);
     max-height: 160px;
   }
   .atelier .modal:has(.cook-layout) .cook-actions {
@@ -10681,7 +10691,7 @@ ha-card {
     flex-direction: column;
     align-items: center;
     gap: var(--ds-space-2);
-    max-height: 100dvh;
+    max-height: calc(100dvh / var(--at-zoom, 1));
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior-y: contain;
@@ -10784,7 +10794,7 @@ ha-card {
       flex-direction: column;
       align-items: center;
       gap: var(--ds-space-2);
-      max-height: 100dvh;
+      max-height: calc(100dvh / var(--at-zoom, 1));
       overflow-x: hidden;
       overflow-y: auto;
       overscroll-behavior-y: contain;
@@ -12022,7 +12032,7 @@ ha-card {
 .atelier .modal.large:has(.cook-layout) {
   display: flex;
   flex-direction: column;
-  height: min(90dvh, 940px);
+  height: min(calc(90dvh / var(--at-zoom, 1)), 940px);
 }
 .atelier .modal.large:has(.cook-layout) > .cook-layout {
   flex: 1 0 auto;
@@ -12125,8 +12135,8 @@ ha-card {
   .atelier .modal.large:has(.cook-layout) {
     display: flex;
     flex-direction: column;
-    height: min(90dvh, 940px);
-    max-height: calc(100dvh - 16px);
+    height: min(calc(90dvh / var(--at-zoom, 1)), 940px);
+    max-height: calc(calc(100dvh / var(--at-zoom, 1)) - 16px);
     overflow: hidden;
   }
   .atelier .modal.large:has(.cook-layout) > .cook-layout {
@@ -14655,7 +14665,7 @@ ha-card {
     inline-size: 100%;
     min-inline-size: 0;
     max-inline-size: none;
-    max-block-size: min(70vh, 480px);
+    max-block-size: min(calc(70vh / var(--at-zoom, 1)), 480px);
     border-block-end: 0;
     border-radius: 20px 20px 0 0;
     padding-block-end: env(safe-area-inset-bottom);
@@ -14955,7 +14965,7 @@ ha-card {
     padding-bottom: 4px;
   }
   .atelier .modal:has(.cook-layout) .cook-stage h2:not(.cook-stage--long) {
-    font-size: clamp(24px, 3vw, 30px);
+    font-size: clamp(24px, calc(3vw / var(--at-zoom, 1)), 30px);
   }
 }
 
@@ -15804,6 +15814,14 @@ class MealieAtelierCard extends HTMLElement {
         this._render();
     };
     this._schemeQuery?.addEventListener?.("change", this._boundScheme);
+    // A wider or narrower host can change the capped display scale; CSS follows the property, and
+    // a render brings the measured geometry (nav rail, week strip) along.
+    if (typeof ResizeObserver === "function" && !this._hostSizeObserver) {
+      this._hostSizeObserver = new ResizeObserver(() => {
+        if (this._applyDisplayScale() && this.isConnected) this._render();
+      });
+      this._hostSizeObserver.observe(this);
+    }
     this._render();
     this._timerHandle = setInterval(() => this._tickTimers(), 1000);
     // BEGIN feature H: offline queue replay on connect
@@ -15815,6 +15833,8 @@ class MealieAtelierCard extends HTMLElement {
     }
   }
   disconnectedCallback() {
+    this._hostSizeObserver?.disconnect();
+    this._hostSizeObserver = null;
     this._unwatchModalBar();
     this._unwatchStepSizing();
     // BEGIN feature H: offline queue listener
@@ -15912,9 +15932,28 @@ class MealieAtelierCard extends HTMLElement {
       (this._design.kiosk_mode === true ? "large" : "normal");
     return Object.hasOwn(DISPLAY_SCALES, size) ? size : "normal";
   }
-  /** Effective zoom of the card host; the display size lane sets _zoomScale, until then it is 1. */
+  /** Effective zoom of the card host, set by _applyDisplayScale. */
   _displayScale() {
     return this._zoomScale || 1;
+  }
+  /**
+   * Scales the whole card with CSS zoom on its host (--at-zoom). The scale never lays the card out
+   * narrower than MIN_LAYOUT_WIDTH, so a phone grows less than a tablet. The host's own width is
+   * measured outside the zoom and does not change with it. Returns true when the scale changed.
+   */
+  _applyDisplayScale() {
+    const chosen = DISPLAY_SCALES[this._displaySize()];
+    const visual = this.getBoundingClientRect?.().width || 0;
+    const scale =
+      Math.round(
+        (visual > 0 ? Math.max(1, Math.min(chosen, visual / MIN_LAYOUT_WIDTH)) : chosen) * 1000,
+      ) / 1000;
+    if (scale === this._displayScale()) return false;
+    this._zoomScale = scale;
+    // An unscaled card carries no property at all and renders exactly as before.
+    if (scale === 1) this.style?.removeProperty("--at-zoom");
+    else this.style?.setProperty("--at-zoom", String(scale));
+    return true;
   }
   _recipeView() {
     return this._design.recipe_view === "full" ? "full" : "window";
@@ -16501,14 +16540,16 @@ class MealieAtelierCard extends HTMLElement {
     const rail = this.shadowRoot?.querySelector(".sidebar .nav");
     const selected = rail?.querySelector('[data-action="nav"].active');
     if (!rail || !selected) return;
+    // Rects are visual px, scroll offsets and NAV_EDGE are the zoomed card's own px.
+    const s = this._displayScale();
     const r = rail.getBoundingClientRect(),
       a = selected.getBoundingClientRect();
     const more = rail.scrollWidth - rail.clientWidth - rail.scrollLeft > 1;
-    if (a.left >= r.left - 0.5 && a.right <= r.right - (more ? NAV_EDGE : 0) + 0.5) {
+    if (a.left >= r.left - 0.5 && a.right <= r.right - (more ? NAV_EDGE * s : 0) + 0.5) {
       this._syncNavHints(rail);
       return;
     }
-    rail.scrollLeft += a.left - r.left - NAV_EDGE;
+    rail.scrollLeft += (a.left - r.left) / s - NAV_EDGE;
     this._syncNavHints(rail);
   }
   /** Put the trailing rail space of the replaced rail on the new one right after a render. */
@@ -16528,8 +16569,10 @@ class MealieAtelierCard extends HTMLElement {
       let needed = 0;
       if (natural > 1) {
         const r = rail.getBoundingClientRect();
+        const s = this._displayScale();
         for (const tab of rail.querySelectorAll("button")) {
-          const start = tab.getBoundingClientRect().left - r.left + rail.scrollLeft - NAV_EDGE;
+          const start =
+            (tab.getBoundingClientRect().left - r.left) / s + rail.scrollLeft - NAV_EDGE;
           if (start >= natural - 0.5) {
             needed = Math.ceil(Math.max(0, start - natural));
             break;
@@ -16561,12 +16604,15 @@ class MealieAtelierCard extends HTMLElement {
     let fade = NAV_EDGE;
     if (max > 1 && rail.scrollLeft < max - 1) {
       const r = rail.getBoundingClientRect();
+      // In the card's own px: --nav-fade is a length inside the zoom.
+      const s = this._displayScale();
+      const width = r.width / s;
       let lastWhole = 0;
       for (const tab of rail.querySelectorAll?.("button") || []) {
-        const right = tab.getBoundingClientRect().right - r.left;
-        if (right <= r.width + 0.5 && right > lastWhole) lastWhole = right;
+        const right = (tab.getBoundingClientRect().right - r.left) / s;
+        if (right <= width + 0.5 && right > lastWhole) lastWhole = right;
       }
-      fade = Math.max(NAV_EDGE, Math.ceil(r.width - lastWhole));
+      fade = Math.max(NAV_EDGE, Math.ceil(width - lastWhole));
     }
     const value = `${fade}px`;
     if (rail.style.getPropertyValue?.("--nav-fade") !== value)
@@ -16587,7 +16633,7 @@ class MealieAtelierCard extends HTMLElement {
       if (typeof getComputedStyle !== "function") return;
       if (!/(auto|scroll)/.test(getComputedStyle(node).overflowY)) continue;
       if (node.scrollHeight <= node.clientHeight + 1) continue;
-      node.scrollTop += Math.ceil(box.bottom - barBox.top) + 8;
+      node.scrollTop += Math.ceil((box.bottom - barBox.top) / this._displayScale()) + 8;
       return;
     }
   }
@@ -16807,6 +16853,8 @@ class MealieAtelierCard extends HTMLElement {
       this._renderDeferred = true;
       return;
     }
+    // Before any markup: container queries resolve against the zoomed width in the same frame.
+    this._applyDisplayScale();
     // Hold the wake lock only while cook mode is open and the user keeps the toggle on.
     this._wakeLock.set(this._modal === "cook" && this._design.keep_awake !== false);
     const d = this._design,
@@ -19767,7 +19815,12 @@ const viewMethods = {
   _bookAfterRender() {
     const root = this.shadowRoot;
     const sheet = root.querySelector?.(".book-sheet");
-    if (sheet && (this.getBoundingClientRect?.().width ?? Infinity) <= BOOK_SHEET_MAX_WIDTH)
+    // The card's own width: the visual width divided by the display size zoom.
+    if (
+      sheet &&
+      (this.getBoundingClientRect?.().width ?? Infinity) / this._displayScale() <=
+        BOOK_SHEET_MAX_WIDTH
+    )
       this._raiseModal(sheet);
     const want = this._bookFocus;
     this._bookFocus = "";
@@ -19868,14 +19921,16 @@ const viewMethods = {
     const g = grid.getBoundingClientRect(),
       d = day.getBoundingClientRect();
     if (d.left >= g.left && d.right <= g.right) return;
-    grid.scrollLeft += d.left - g.left;
+    // Rects are visual px, scrollLeft is the zoomed card's own px.
+    const s = this._displayScale();
+    grid.scrollLeft += (d.left - g.left) / s;
     // The browser clamps at the maximum scroll, which can cut a day card in half.
     // Align to that card's edge instead, so every visible card starts whole.
     const cut = [...(grid.querySelectorAll?.(".day") || [])].find((el) => {
       const r = el.getBoundingClientRect();
       return r.left < g.left - 1 && r.right > g.left + 1;
     });
-    if (cut) grid.scrollLeft += cut.getBoundingClientRect().left - g.left;
+    if (cut) grid.scrollLeft += (cut.getBoundingClientRect().left - g.left) / s;
   },
   /** The full app shows three weeks below each other, a card configured to a range shows that range. */
   _planRows() {
@@ -24613,10 +24668,12 @@ const recipePickerMethods = {
       // plan dialog preselects its first recipe) keeps the dialog at its top and scrolls just the list.
       if (reveal) option.scrollIntoView?.({ block: "nearest" });
       else if (list.scrollHeight > list.clientHeight) {
+        // Rects are visual px, scrollTop is the zoomed card's own px.
+        const s = this._displayScale?.() || 1;
         const o = option.getBoundingClientRect();
         const l = list.getBoundingClientRect();
-        if (o.top < l.top) list.scrollTop -= l.top - o.top;
-        else if (o.bottom > l.bottom) list.scrollTop += o.bottom - l.bottom;
+        if (o.top < l.top) list.scrollTop -= (l.top - o.top) / s;
+        else if (o.bottom > l.bottom) list.scrollTop += (o.bottom - l.bottom) / s;
       }
     });
   },
@@ -25658,7 +25715,9 @@ const planDragMethods = {
     clone.classList.add("drag-clone");
     clone.setAttribute("aria-hidden", "true");
     clone.inert = true;
-    clone.style.cssText = `left:${rect.left}px;top:${rect.top}px;width:${rect.width}px`;
+    // The clone is a fixed element inside the zoomed card: visual px become its own px.
+    const s = (drag.scale = this._displayScale());
+    clone.style.cssText = `left:${rect.left / s}px;top:${rect.top / s}px;width:${rect.width / s}px`;
     drag.clone = clone;
     drag.root = this.shadowRoot.querySelector(".atelier") || this.shadowRoot;
     drag.root.appendChild(clone);
@@ -25673,7 +25732,7 @@ const planDragMethods = {
       const grid = dragGridAt([...this.shadowRoot.querySelectorAll(".week-grid")], drag.y);
       if (grid) {
         const box = grid.getBoundingClientRect();
-        grid.scrollLeft += dragScrollStep(drag.x - box.left, box.width);
+        grid.scrollLeft += dragScrollStep(drag.x - box.left, box.width) / (drag.scale || 1);
       }
       this._planDragHover();
       drag.frame = requestAnimationFrame(tick);
@@ -25682,7 +25741,8 @@ const planDragMethods = {
   },
   _planDragPlace() {
     const drag = this._drag;
-    drag.clone.style.transform = `translate3d(${drag.x - drag.x0}px, ${drag.y - drag.y0}px, 0)`;
+    const s = drag.scale || 1;
+    drag.clone.style.transform = `translate3d(${(drag.x - drag.x0) / s}px, ${(drag.y - drag.y0) / s}px, 0)`;
   },
   /** Marks the day under the pointer. Hit testing stays inside the shadow root. */
   _planDragHover() {
@@ -29513,7 +29573,8 @@ MealieAtelierCard.prototype._handleClick = async function (event) {
       const hero = this.shadowRoot?.querySelector?.(".studio-discover-hero");
       this._discoverHeroHeight = Math.max(
         this._discoverHeroHeight || 0,
-        hero?.getBoundingClientRect?.().height || 0,
+        // Visual px to the zoomed card's own px: the height becomes a CSS min-height.
+        (hero?.getBoundingClientRect?.().height || 0) / (this._displayScale?.() || 1),
       );
       await this._studioPreloadPhoto(next.recipe);
       this._discoverSelected = next.slug;

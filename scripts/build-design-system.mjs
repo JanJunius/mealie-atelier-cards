@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { tintCss } from "./tint-css.mjs";
+import { zoomCss } from "./zoom-css.mjs";
 const folder = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const source = resolve(folder, "src/card-core.template.js");
 const destination = resolve(folder, "dist/mealie-atelier-cards.js");
@@ -60,7 +61,8 @@ const a = text.indexOf(styleBegin),
   b = text.indexOf(styleEnd, a);
 if (a < 0 || b < a) throw Error("Cannot locate theme block");
 // Explicit responsive adapters are source-controlled, not rewritten at build time.
-const css = tintCss(content.join("\n\n"), tintKeys);
+// Viewport units are divided by the display size zoom of the host (see zoom-css.mjs).
+const css = zoomCss(tintCss(content.join("\n\n"), tintKeys));
 if (css.includes("</style") || css.includes("`")) throw Error("Unsafe CSS text");
 text = text.slice(0, a) + styleBegin + css + "\n" + text.slice(b);
 // The web app shell paints its page in the same tint: its variables join the list the card turns.

@@ -209,7 +209,9 @@ export const planDragMethods = {
     clone.classList.add("drag-clone");
     clone.setAttribute("aria-hidden", "true");
     clone.inert = true;
-    clone.style.cssText = `left:${rect.left}px;top:${rect.top}px;width:${rect.width}px`;
+    // The clone is a fixed element inside the zoomed card: visual px become its own px.
+    const s = (drag.scale = this._displayScale());
+    clone.style.cssText = `left:${rect.left / s}px;top:${rect.top / s}px;width:${rect.width / s}px`;
     drag.clone = clone;
     drag.root = this.shadowRoot.querySelector(".atelier") || this.shadowRoot;
     drag.root.appendChild(clone);
@@ -224,7 +226,7 @@ export const planDragMethods = {
       const grid = dragGridAt([...this.shadowRoot.querySelectorAll(".week-grid")], drag.y);
       if (grid) {
         const box = grid.getBoundingClientRect();
-        grid.scrollLeft += dragScrollStep(drag.x - box.left, box.width);
+        grid.scrollLeft += dragScrollStep(drag.x - box.left, box.width) / (drag.scale || 1);
       }
       this._planDragHover();
       drag.frame = requestAnimationFrame(tick);
@@ -233,7 +235,8 @@ export const planDragMethods = {
   },
   _planDragPlace() {
     const drag = this._drag;
-    drag.clone.style.transform = `translate3d(${drag.x - drag.x0}px, ${drag.y - drag.y0}px, 0)`;
+    const s = drag.scale || 1;
+    drag.clone.style.transform = `translate3d(${(drag.x - drag.x0) / s}px, ${(drag.y - drag.y0) / s}px, 0)`;
   },
   /** Marks the day under the pointer. Hit testing stays inside the shadow root. */
   _planDragHover() {

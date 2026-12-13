@@ -183,7 +183,12 @@ export const viewMethods = {
   _bookAfterRender() {
     const root = this.shadowRoot;
     const sheet = root.querySelector?.(".book-sheet");
-    if (sheet && (this.getBoundingClientRect?.().width ?? Infinity) <= BOOK_SHEET_MAX_WIDTH)
+    // The card's own width: the visual width divided by the display size zoom.
+    if (
+      sheet &&
+      (this.getBoundingClientRect?.().width ?? Infinity) / this._displayScale() <=
+        BOOK_SHEET_MAX_WIDTH
+    )
       this._raiseModal(sheet);
     const want = this._bookFocus;
     this._bookFocus = "";
@@ -284,14 +289,16 @@ export const viewMethods = {
     const g = grid.getBoundingClientRect(),
       d = day.getBoundingClientRect();
     if (d.left >= g.left && d.right <= g.right) return;
-    grid.scrollLeft += d.left - g.left;
+    // Rects are visual px, scrollLeft is the zoomed card's own px.
+    const s = this._displayScale();
+    grid.scrollLeft += (d.left - g.left) / s;
     // The browser clamps at the maximum scroll, which can cut a day card in half.
     // Align to that card's edge instead, so every visible card starts whole.
     const cut = [...(grid.querySelectorAll?.(".day") || [])].find((el) => {
       const r = el.getBoundingClientRect();
       return r.left < g.left - 1 && r.right > g.left + 1;
     });
-    if (cut) grid.scrollLeft += cut.getBoundingClientRect().left - g.left;
+    if (cut) grid.scrollLeft += (cut.getBoundingClientRect().left - g.left) / s;
   },
   /** The full app shows three weeks below each other, a card configured to a range shows that range. */
   _planRows() {

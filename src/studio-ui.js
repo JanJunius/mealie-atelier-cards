@@ -1421,7 +1421,8 @@ MealieAtelierCard.prototype._handleClick = async function (event) {
       const hero = this.shadowRoot?.querySelector?.(".studio-discover-hero");
       this._discoverHeroHeight = Math.max(
         this._discoverHeroHeight || 0,
-        hero?.getBoundingClientRect?.().height || 0,
+        // Visual px to the zoomed card's own px: the height becomes a CSS min-height.
+        (hero?.getBoundingClientRect?.().height || 0) / (this._displayScale?.() || 1),
       );
       await this._studioPreloadPhoto(next.recipe);
       this._discoverSelected = next.slug;
