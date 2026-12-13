@@ -15113,6 +15113,10 @@ ha-card {
       grid-row: 1;
       max-height: 100%;
       overflow-y: auto;
+      /* The close button floats at the top right of this column: nothing that scrolls may pass under it. */
+      padding-right: calc(
+        max(20px, env(safe-area-inset-right)) + var(--at-close-size, 48px) + 12px
+      );
     }
     .atelier .modal.large.recipe-modal.is-full > .modal-close {
       position: absolute;
@@ -15248,6 +15252,14 @@ ha-card {
 }
 .atelier .recipe-fav-filter {
   color: var(--at-sub);
+}
+/* The heart is as tall as the search field beside it, and square. */
+.atelier .recipe-tools .search-row .recipe-fav-filter {
+  align-self: stretch;
+  height: auto;
+  width: auto;
+  aspect-ratio: 1;
+  flex: 0 0 auto;
 }
 .atelier .recipe-fav-filter[aria-pressed="true"] {
   color: var(--at-accent);
@@ -18095,10 +18107,14 @@ class MealieAtelierCard extends HTMLElement {
           break;
         scroller = scroller.parentElement;
       }
-      if (scroller && scroller !== root && Math.abs(delta) > 0.5)
-        scroller.scrollTop += delta / this._displayScale();
-      // The scroller clamped at its end: the step must at least stay in view.
-      if (scroller && scroller !== root) {
+      let clamped = false;
+      if (scroller && scroller !== root && Math.abs(delta) > 0.5) {
+        const wanted = scroller.scrollTop + delta / this._displayScale();
+        scroller.scrollTop = wanted;
+        clamped = Math.abs(scroller.scrollTop - wanted) > 1;
+      }
+      // Only when the scroller clamped at its end: the step must at least stay in view.
+      if (clamped) {
         const box = scroller.getBoundingClientRect?.(),
           rect = row.getBoundingClientRect();
         if (box && rect.height <= box.height && (rect.top < box.top || rect.bottom > box.bottom))

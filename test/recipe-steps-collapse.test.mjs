@@ -168,6 +168,48 @@ test("the step anchor moves the scroller by the row shift divided by the display
   assert.equal(scroller.scrollTop, 500 - 240 / 1.3);
 });
 
+test("the anchor scrolls a row into view only when the scroller clamped", () => {
+  const { card } = setup(
+    loadCards({ globals: { getComputedStyle: () => ({ overflowY: "auto" }) } }),
+  );
+  const make = (max) => {
+    let top = 1270;
+    const scroller = {
+      scrollHeight: 2000,
+      clientHeight: 300,
+      getBoundingClientRect: () => ({ top: 0, bottom: 300, height: 300 }),
+      get scrollTop() {
+        return top;
+      },
+      set scrollTop(v) {
+        top = Math.min(max, Math.max(0, v));
+      },
+    };
+    scroller.parentElement = card.shadowRoot;
+    const tops = [100, 140];
+    const calls = [];
+    const row = {
+      parentElement: scroller,
+      getBoundingClientRect: () => ({
+        top: tops.length ? tops.shift() : 100,
+        bottom: 360,
+        height: 260,
+      }),
+      scrollIntoView: (opts) => calls.push(opts),
+    };
+    card.shadowRoot.querySelector = (sel) => (sel.includes('data-step="0"') ? row : null);
+    card._zoomScale = 1;
+    card._keepStepAnchor(0, () => {}, null);
+    return { scroller, calls };
+  };
+  const free = make(1700);
+  assert.equal(free.scroller.scrollTop, 1310);
+  assert.equal(free.calls.length, 0, "an expanded row that sticks out below keeps its top");
+  const end = make(1280);
+  assert.equal(end.scroller.scrollTop, 1280);
+  assert.equal(end.calls.length, 1, "a clamped scroller still brings the row into view");
+});
+
 test("an unclamped scroller is left alone when the row did not move", () => {
   const { card } = setup(
     loadCards({ globals: { getComputedStyle: () => ({ overflowY: "auto" }) } }),

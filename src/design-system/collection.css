@@ -15,6 +15,14 @@
 .atelier .recipe-fav-filter {
   color: var(--at-sub);
 }
+/* The heart is as tall as the search field beside it, and square. */
+.atelier .recipe-tools .search-row .recipe-fav-filter {
+  align-self: stretch;
+  height: auto;
+  width: auto;
+  aspect-ratio: 1;
+  flex: 0 0 auto;
+}
 .atelier .recipe-fav-filter[aria-pressed="true"] {
   color: var(--at-accent);
   border-color: var(--at-accent);

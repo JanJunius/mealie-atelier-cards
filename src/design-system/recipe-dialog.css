@@ -115,6 +115,10 @@
       grid-row: 1;
       max-height: 100%;
       overflow-y: auto;
+      /* The close button floats at the top right of this column: nothing that scrolls may pass under it. */
+      padding-right: calc(
+        max(20px, env(safe-area-inset-right)) + var(--at-close-size, 48px) + 12px
+      );
     }
     .atelier .modal.large.recipe-modal.is-full > .modal-close {
       position: absolute;
