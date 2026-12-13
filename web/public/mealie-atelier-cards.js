@@ -15051,7 +15051,7 @@ ha-card {
 .atelier .modal.large.recipe-modal.is-full {
   width: 100%;
   max-width: none;
-  height: calc(100dvh);
+  height: calc(calc(100dvh / var(--at-zoom, 1)));
   max-height: none;
   border: 0;
   border-radius: 0;
@@ -15140,7 +15140,7 @@ ha-card {
     padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
   }
   .atelier .modal.large.recipe-modal.is-full {
-    height: 100dvh;
+    height: calc(100dvh / var(--at-zoom, 1));
   }
 }
 
@@ -31022,7 +31022,11 @@ class MealieAtelierEditor extends HTMLElement {
     if (key === "columns") value = Number(value) || 3;
     if (typeof DEFAULTS[key] === "number" && value !== "") value = Number(value);
     // Un-ticking the tablet layout must keep the Large size the select showed while display_size was unset.
-    const keepSize = key === "kiosk_mode" && value === false && this._config.kiosk_mode === true && !this._config.display_size;
+    const keepSize =
+      key === "kiosk_mode" &&
+      value === false &&
+      this._config.kiosk_mode === true &&
+      !this._config.display_size;
     this._patch(keepSize ? { [key]: value, display_size: "large" } : { [key]: value });
     this._emitConfig();
     if (ENTITY_FIELDS[key]) this._syncEntityWarning(key);
