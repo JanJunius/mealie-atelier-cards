@@ -153,7 +153,7 @@ class MealieAtelierEditor extends HTMLElement {
         mode: this._config.mode === "dashboard" ? "recipes" : this._config.mode,
       };
   }
-  _choose(key, options) {
+  _choose(key, options, shown) {
     const c = this._config;
     const stored = c[key];
     // A stored value outside the presets stays selected (and saved) as an extra, labelled option.
@@ -168,7 +168,7 @@ class MealieAtelierEditor extends HTMLElement {
           ...options,
         ]
       : options;
-    return `<select id="atelier-${key}" data-key="${key}">${all.map(([value, label, disabled]) => `<option value="${esc(value)}" ${String(c[key]) === String(value) ? "selected" : ""} ${disabled ? "disabled" : ""}>${esc(label)}</option>`).join("")}</select>`;
+    return `<select id="atelier-${key}" data-key="${key}">${all.map(([value, label, disabled]) => `<option value="${esc(value)}" ${String(shown ?? c[key]) === String(value) ? "selected" : ""} ${disabled ? "disabled" : ""}>${esc(label)}</option>`).join("")}</select>`;
   }
   _emitConfig() {
     this._raw = this._emittedConfig();
@@ -196,7 +196,9 @@ class MealieAtelierEditor extends HTMLElement {
         .map((box) => box.dataset.entryType);
     if (key === "columns") value = Number(value) || 3;
     if (typeof DEFAULTS[key] === "number" && value !== "") value = Number(value);
-    this._patch({ [key]: value });
+    // Un-ticking the tablet layout must keep the Large size the select showed while display_size was unset.
+    const keepSize = key === "kiosk_mode" && value === false && this._config.kiosk_mode === true && !this._config.display_size;
+    this._patch(keepSize ? { [key]: value, display_size: "large" } : { [key]: value });
     this._emitConfig();
     if (ENTITY_FIELDS[key]) this._syncEntityWarning(key);
     else if (key === "mode" || key === "provider" || key === "theme") this._render();
@@ -369,7 +371,7 @@ class MealieAtelierEditor extends HTMLElement {
     const c = this._config,
       tr = (key) => this._tr(key),
       percent = new Intl.NumberFormat(this._locale(), { style: "percent" }),
-      choose = (key, options) => this._choose(key, options);
+      choose = (key, options, shown) => this._choose(key, options, shown);
     // The light theme paints the default accent herb green, so the dot and its name must say herb green too.
     const lightTheme = this._resolvedTheme(c.theme) === "light";
     // An invalid accent falls back to the default in the card, so the dot does the same.
@@ -414,6 +416,22 @@ class MealieAtelierEditor extends HTMLElement {
         ["compact", tr("editorCompact")],
       ],
     )}</div>
+    <div class="group"><label for="atelier-display_size">${tr("displaySize")}</label>${choose(
+      "display_size",
+      [
+        ["normal", tr("displaySizeNormal")],
+        ["large", tr("displaySizeLarge")],
+        ["xlarge", tr("displaySizeXlarge")],
+      ],
+      c.display_size || (c.kiosk_mode === true ? "large" : "normal"),
+    )}<p class="hint">${tr("editorDisplaySizeHint")}</p></div>
+    <div class="group"><label for="atelier-recipe_view">${tr("recipeView")}</label>${choose(
+      "recipe_view",
+      [
+        ["window", tr("recipeViewWindow")],
+        ["full", tr("recipeViewFull")],
+      ],
+    )}<p class="hint">${tr("recipeViewHint")}</p></div>
     <div class="group"><label for="atelier-motion">${tr("editorMotionTransitions")}</label>${choose(
       "motion",
       [
@@ -429,6 +447,9 @@ class MealieAtelierEditor extends HTMLElement {
         [3, "3"],
         [4, "4"],
       ],
+    )}</div><div class="group"><label for="atelier-page_size">${tr("pageSize")}</label>${choose(
+      "page_size",
+      PAGE_SIZES.map((n) => [n, String(n)]),
     )}</div><div class="group"><label for="atelier-accent">${tr("editorAccent")}</label><div class="accent-pick"><span class="accent-dot" aria-hidden="true" style="background:${esc(accentHerb ? "#3e6b48" : accent)}"></span>${choose(
       "accent",
       COLORS.map((value) => [
@@ -480,7 +501,7 @@ class MealieAtelierEditor extends HTMLElement {
       ],
     )}</div>
     <label class="line"><input type="checkbox" data-key="print_image" ${c.print_image === true ? "checked" : ""}> ${tr("editorPrintRecipePhotosWhenAvailable")}</label><label class="line"><input type="checkbox" data-key="print_checkboxes" ${c.print_checkboxes !== false ? "checked" : ""}> ${tr("editorPrintCheckboxes")}</label><label class="line"><input type="checkbox" data-key="print_completed" ${c.print_completed === true ? "checked" : ""}> ${tr("editorPrintCompletedItems")}</label><label class="line"><input type="checkbox" data-key="print_nutrition" ${c.print_nutrition === true ? "checked" : ""}> ${tr("editorPrintStoredNutritionValues")}</label><label class="line"><input type="checkbox" data-key="print_notes" ${c.print_notes !== false ? "checked" : ""}> ${tr("editorPrintHandwritingSpace")}</label>
-    <div class="section-head"><span>04</span><div><strong>${tr("editorKitchenTablet")}</strong><p>${tr("editorOptionalHomeAssistantActionsNothingTriggersAutomatically")}</p></div></div><label class="line"><input type="checkbox" data-key="kiosk_mode" ${c.kiosk_mode === true ? "checked" : ""}> ${tr("editorUseEnlargedTabletLayout")}</label>
+    <div class="section-head"><span>04</span><div><strong>${tr("editorKitchenTablet")}</strong><p>${tr("editorOptionalHomeAssistantActionsNothingTriggersAutomatically")}</p></div></div><label class="line"><input type="checkbox" data-key="kiosk_mode" ${c.kiosk_mode === true ? "checked" : ""}> ${tr("editorTabletLayout")}</label><p class="hint">${tr("editorTabletLayoutHint")}</p>
     <div class="group"><label for="atelier-cooking_scene">${tr("editorOptionalKitchenSceneHA")}</label><input id="atelier-cooking_scene" data-key="cooking_scene" value="${esc(c.cooking_scene || "")}" placeholder="scene.kitchen_cooking" list="atelier-list-cooking_scene" autocomplete="off">${this._entityDatalist("cooking_scene")}${this._entityWarning("cooking_scene")}<p class="hint">${tr("editorOnlyTriggeredWhenYouTapTheCookingCockpitButton")}</p></div><div class="group"><label for="atelier-cooking_media_player">${tr("editorOptionalMediaPlayerHA")}</label><input id="atelier-cooking_media_player" data-key="cooking_media_player" value="${esc(c.cooking_media_player || "")}" placeholder="media_player.kitchen" list="atelier-list-cooking_media_player" autocomplete="off">${this._entityDatalist("cooking_media_player")}${this._entityWarning("cooking_media_player")}</div>
     <div class="group"><label for="atelier-cooking_volume">${tr("editorCookingVolume")}</label>${choose(
       "cooking_volume",

@@ -523,7 +523,27 @@ export const dialogMethods = {
           },
         ).join("")}</div></div>
         <div class="settings-group"><h3>${esc(this.t("density"))}</h3><div class="range"><button class="range-option" data-action="design" data-field="density" data-value="compact" aria-pressed="${d.density === "compact" ? "true" : "false"}">${esc(this.t("compact"))}</button><button class="range-option" data-action="design" data-field="density" data-value="comfortable" aria-pressed="${d.density === "comfortable" ? "true" : "false"}">${esc(this.t("comfortable"))}</button></div></div>
+        <div class="settings-group"><h3>${esc(this.t("displaySize"))}</h3><p class="settings-hint">${esc(this.t("displaySizeHint"))}</p><div class="range">${[
+          ["normal", "displaySizeNormal"],
+          ["large", "displaySizeLarge"],
+          ["xlarge", "displaySizeXlarge"],
+        ]
+          .map(
+            ([value, label]) =>
+              `<button class="range-option" data-action="design" data-field="display_size" data-value="${value}" aria-pressed="${this._displaySize() === value ? "true" : "false"}">${esc(this.t(label))}</button>`,
+          )
+          .join("")}</div></div>
+        <div class="settings-group"><h3>${esc(this.t("recipeView"))}</h3><p class="settings-hint">${esc(this.t("recipeViewHint"))}</p><div class="range">${[
+          ["window", "recipeViewWindow"],
+          ["full", "recipeViewFull"],
+        ]
+          .map(
+            ([value, label]) =>
+              `<button class="range-option" data-action="design" data-field="recipe_view" data-value="${value}" aria-pressed="${this._recipeView() === value ? "true" : "false"}">${esc(this.t(label))}</button>`,
+          )
+          .join("")}</div></div>
         <div class="settings-group"><label class="field"><span>${esc(this.t("columns"))}</span><select data-input="columns"><option value="2" ${Number(d.columns) === 2 ? "selected" : ""}>2</option><option value="3" ${Number(d.columns) === 3 ? "selected" : ""}>3</option><option value="4" ${Number(d.columns) === 4 ? "selected" : ""}>4</option></select></label></div>
+        <div class="settings-group"><label class="field"><span>${esc(this.t("pageSize"))}</span><select data-input="page-size">${(PAGE_SIZES.includes(this._pageSize()) ? PAGE_SIZES : [...PAGE_SIZES, this._pageSize()].sort((a, b) => a - b)).map((n) => `<option value="${n}" ${n === this._pageSize() ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>
         <div class="settings-group"><label class="field"><span>${esc(this.t("language"))}</span><select data-input="language" aria-label="${esc(this.t("language"))}"><option value="auto" ${(d.language || "auto") === "auto" ? "selected" : ""}>${esc(this.t("languageAuto"))}</option>${Object.keys(
           LABELS,
         )

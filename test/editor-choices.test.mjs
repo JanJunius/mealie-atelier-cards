@@ -235,3 +235,20 @@ test("the editor explains that the setup wizard is remembered per browser", () =
     assert.match(editor.shadowRoot.innerHTML, text);
   }
 });
+
+test("un-ticking the tablet layout keeps the Large size shown while display_size was unset", () => {
+  const { editor, emitted } = makeEditor({ type: "custom:mealie-atelier-card", kiosk_mode: true });
+  editor._handleChange({
+    target: { dataset: { key: "kiosk_mode" }, checked: false, type: "checkbox" },
+  });
+  assert.equal(emitted.at(-1).display_size, "large");
+  const explicit = makeEditor({
+    type: "custom:mealie-atelier-card",
+    kiosk_mode: true,
+    display_size: "xlarge",
+  });
+  explicit.editor._handleChange({
+    target: { dataset: { key: "kiosk_mode" }, checked: false, type: "checkbox" },
+  });
+  assert.equal(explicit.emitted.at(-1).display_size, "xlarge");
+});

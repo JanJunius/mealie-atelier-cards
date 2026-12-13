@@ -123,6 +123,15 @@ Views must not assign ad hoc colors or spacing to whole screens. Add a semantic 
 
 Views use the shared `AtelierUI` constructors for `pageHeader`, `sectionHeading`, `surfaceStart`, `field`, `metric`, and `empty`. User data is escaped there. HTML markup in title strings is prohibited.
 
+## 6.1 Display size
+
+The display size (`display_size`, per device in the Design Studio) is CSS `zoom` on the card host, not a token scale: the styles hold hundreds of pixel literals, and zoom grows text, icons, photos, spacing and touch targets together. The steps are 1, 1.15 and 1.3, and the effective scale never lays the card out narrower than 320 px (`max(1, min(chosen, hostWidth / 320))`). Container queries see the host width divided by the zoom.
+
+Two rules every later change must keep:
+
+- No raw viewport unit (`vh`, `dvh`, `vw`) survives the build: the zoom rewrite divides them by the scale, because the browser multiplies them by the zoom.
+- A `getBoundingClientRect()` delta that is added to a scroll offset is divided by `_displayScale()`, because rects are in visual pixels and `scrollTop` is in the element's own pixels.
+
 ## 7. Forms, navigation, dialogs, and motion
 
 1. Provide labels, a clear field purpose, examples or hints, and validation feedback.

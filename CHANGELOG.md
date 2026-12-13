@@ -4,10 +4,26 @@ All notable changes to Mealie Atelier Cards, the standalone web app and the demo
 
 ## [Unreleased]
 
+### Added
+
+- Display size Normal, Large or Extra large, in the card editor and per device in the Design Studio: text, photos and buttons grow together.
+- Full screen recipe view: the recipe fills the screen with a larger photo and step text. Switch it in the recipe or in the Design Studio.
+- Recipes: a heart next to the search shows only your Mealie favorites, with or without a search (Bridge 0.15.0 or the web app).
+- Recipes: the number of recipes, and while you search or filter the number of matches.
+- Recipes per page: 12, 24, 36, 48 or 60, in the card editor and the Design Studio.
+- Recipe steps: tap a step to mark it done and fold it to one line. Tap it again to read it in full, the page stays where it is.
+
+### Changed
+
+- Recipe tiles show their place in the collection, for example 07 / 32, counted across pages.
+- The recipe window uses more of the width on tablets and computers, with larger step text and photos.
+- The tablet layout option also sets the display size Large, unless you choose a size yourself.
+
 ### Fixed
 
 - Recipe dialog in landscape (phones and tablets): + or − on the servings keeps the scroll position instead of jumping back to the top.
 - An open recipe or cook step comes back after the phone locks and the app reloads, with amount, ticks and scroll (up to three hours, on that device).
+- Plan a meal: sorting, categories, tags and favorites in the recipe picker no longer fail with the Bridge (needs Bridge 0.15.0).
 
 ## [0.14.1] - 2026-12-11
 

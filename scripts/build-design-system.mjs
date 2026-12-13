@@ -25,6 +25,9 @@ const cssFiles = [
   "src/design-system/recipe-picker.css", // feature D
   "src/design-system/mobile-forms.css",
   "src/design-system/corners.css",
+  "src/design-system/recipe-dialog.css",
+  "src/design-system/recipe-steps.css",
+  "src/design-system/collection.css",
 ];
 const tintKeys = new Set();
 const content = cssFiles.map((file) => readFileSync(resolve(folder, file), "utf8").trim());

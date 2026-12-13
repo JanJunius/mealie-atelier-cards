@@ -41,6 +41,10 @@ const TILE_ACTIONS = [
 ];
 const TILE_HOLD_MS = 500;
 const TILE_HOLD_SLOP_PX = 10;
+// Display size steps (CSS zoom on the card host); the effective scale never lays the card out narrower than MIN_LAYOUT_WIDTH.
+const DISPLAY_SCALES = Object.freeze({ normal: 1, large: 1.15, xlarge: 1.3 });
+const MIN_LAYOUT_WIDTH = 320;
+const PAGE_SIZES = [12, 24, 36, 48, 60];
 const DEFAULTS = {
   mode: "dashboard",
   title: "Mealie Atelier",
@@ -48,6 +52,9 @@ const DEFAULTS = {
   accent: "#9dcbb2",
   density: "comfortable",
   columns: 3,
+  display_size: "",
+  recipe_view: "window",
+  page_size: 24,
   show_images: true,
   shopping_parse: true,
   keep_awake: true,
@@ -75,6 +82,10 @@ const DEFAULTS = {
   mealie_group: "home",
 };
 const ICONS = {
+  heart:
+    '<path d="M12 20.5S3.5 15.3 3.5 9.2A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 8.5 2.6c0 6.1-8.5 11.3-8.5 11.3Z"/>',
+  expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  shrink: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
   eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
   "eye-off":
     '<path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.9 3.7M6.6 6.6A16 16 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 4.2-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/>',
@@ -551,6 +562,27 @@ class MealieAtelierCard extends HTMLElement {
       !(Number.isInteger(Number(config.columns)) && Number(config.columns) > 0)
     )
       throw Error(`Invalid option columns: '${config.columns}'. Allowed: a positive whole number`);
+    if (
+      config.display_size !== undefined &&
+      config.display_size !== "" &&
+      !Object.hasOwn(DISPLAY_SCALES, config.display_size)
+    )
+      throw Error(
+        `Invalid option display_size: '${config.display_size}'. Allowed: ${Object.keys(DISPLAY_SCALES).join(", ")}`,
+      );
+    if (config.recipe_view !== undefined && !["window", "full"].includes(config.recipe_view))
+      throw Error(`Invalid option recipe_view: '${config.recipe_view}'. Allowed: window, full`);
+    if (
+      config.page_size !== undefined &&
+      !(
+        Number.isInteger(Number(config.page_size)) &&
+        Number(config.page_size) >= 1 &&
+        Number(config.page_size) <= 60
+      )
+    )
+      throw Error(
+        `Invalid option page_size: '${config.page_size}'. Allowed: a whole number from 1 to 60`,
+      );
     const previous = this._config;
     this._config = { ...DEFAULTS, mode, ...config };
     this._config.week_start = AtelierWeek.normalizeStart(this._config.week_start);
@@ -776,6 +808,23 @@ class MealieAtelierCard extends HTMLElement {
   }
   get _design() {
     return { ...this._config, ...this._local };
+  }
+  _displaySize() {
+    const size =
+      this._local.display_size ||
+      this._config.display_size ||
+      (this._design.kiosk_mode === true ? "large" : "normal");
+    return Object.hasOwn(DISPLAY_SCALES, size) ? size : "normal";
+  }
+  /** Effective zoom of the card host; the display size lane sets _zoomScale, until then it is 1. */
+  _displayScale() {
+    return this._zoomScale || 1;
+  }
+  _recipeView() {
+    return this._design.recipe_view === "full" ? "full" : "window";
+  }
+  _pageSize() {
+    return Math.min(60, Math.max(1, Math.trunc(Number(this._design.page_size)) || 24));
   }
   get _statusEntry() {
     const entries = asArray(this._status?.entries);
@@ -2760,6 +2809,9 @@ class MealieAtelierCard extends HTMLElement {
         "density",
         "motion",
         "columns",
+        "display_size",
+        "recipe_view",
+        "page_size",
         "radius",
         "show_images",
         "shopping_parse",
@@ -2777,6 +2829,12 @@ class MealieAtelierCard extends HTMLElement {
       return;
     if (field === "accent" && !colorOk(value)) return;
     if (field === "columns") value = Math.max(2, Math.min(4, Number(value) || 3));
+    if (field === "display_size" && !Object.hasOwn(DISPLAY_SCALES, value)) return;
+    if (field === "recipe_view" && !["window", "full"].includes(value)) return;
+    if (field === "page_size") {
+      value = Number(value);
+      if (!PAGE_SIZES.includes(value)) return;
+    }
     if (field === "theme" && !["auto", "light", "dark"].includes(value)) return;
     if (field === "language" && value !== "auto" && !Object.hasOwn(LABELS, value)) return;
     if (field === "density" && !["compact", "comfortable"].includes(value)) return;
@@ -3562,6 +3620,15 @@ class MealieAtelierCard extends HTMLElement {
     }
     if (type === "columns") {
       this._setDesign("columns", el.value);
+      return;
+    }
+    if (type === "page-size") {
+      const before = this._pageSize();
+      this._setDesign("page_size", Number(el.value));
+      if (this._pageSize() === before) return;
+      this._page = 1;
+      if (this._bookFilterList() || this._providerActive === "home_assistant") this._render();
+      else this._searchRecipes();
       return;
     }
     if (type === "language") {
