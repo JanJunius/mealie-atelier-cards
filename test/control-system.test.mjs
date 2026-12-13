@@ -127,7 +127,7 @@ test("Home Assistant Mealie fallback is read-only, credential-safe, and visibly 
   assert.match(compactCore, /payload\?\.items\|\|payload\?\.data/);
   assert.match(
     compactCore,
-    /per_page:24,total_pages:Math\.max\(1,Math\.ceil\(items\.length\/24\)\)/,
+    /per_page:size,total_pages:Math\.max\(1,Math\.ceil\(items\.length\/size\)\)/,
   );
   assert.match(compactCore, /upstream:\{page:/);
   assert.match(
@@ -136,9 +136,9 @@ test("Home Assistant Mealie fallback is read-only, credential-safe, and visibly 
   );
   assert.match(
     compactViews,
-    /constlocalPage=this\._providerActive===["']home_assistant["']&&limit===24/,
+    /constlocal=bookList\|\|\(this\._providerActive===["']home_assistant["']\?asArray\(this\._data\.recipes\?\.items\):null\)/,
   );
-  assert.match(compactViews, /recipes\.slice\(\(this\._page-1\)\*limit,this\._page\*limit\)/);
+  assert.match(compactViews, /local\.slice\(\(this\._page-1\)\*size,this\._page\*size\)/);
   assert.match(compactCore, /if\(this\._providerActive===["']home_assistant["']\)/);
   assert.match(compactCore, /imageUrl:["']["']/);
   assert.match(

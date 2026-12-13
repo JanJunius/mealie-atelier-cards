@@ -223,6 +223,8 @@ export const recipePickerMethods = {
       };
     }
     const payload = { page, per_page: PICKER_PAGE_SIZE, search: s.query };
+    if (this._permissions?.features?.recipe_list_filters !== true)
+      return this._ws("recipes", payload);
     if (s.filters.categories.length) payload.categories = [...s.filters.categories];
     if (s.filters.tags.length) payload.tags = [...s.filters.tags];
     if (s.filters.favorites) payload.favorites_only = true;
@@ -401,7 +403,8 @@ export const recipePickerMethods = {
       <div class="picker-options" id="${panelId}" role="group" aria-label="${esc(label)}" ${open ? "" : "hidden"}>${entries.map((e) => `<label><input type="checkbox" data-input="picker-${key}" value="${esc(e.slug)}" ${picked.includes(e.slug) ? "checked" : ""}> <span>${esc(e.name || e.slug)}</span></label>`).join("")}</div></div>`;
   },
   _pickerFiltersMarkup(s) {
-    if (s.native) return "";
+    // Older Bridges reject the sort, category, tag and favorites keys: show the controls only when announced.
+    if (s.native || this._permissions?.features?.recipe_list_filters !== true) return "";
     const usable = (list) => asArray(list).filter((e) => e?.slug);
     const groups = [];
     if (usable(s.meta?.categories).length)

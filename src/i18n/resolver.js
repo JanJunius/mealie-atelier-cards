@@ -32,6 +32,6 @@ function translatePluralLabel(locale, key, count, values = {}) {
   return translateLabel(
     language,
     LABELS[language]?.[pluralKey] !== undefined ? pluralKey : `${key}.other`,
-    { ...values, count },
+    { count, ...values },
   );
 }

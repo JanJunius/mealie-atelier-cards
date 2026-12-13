@@ -404,7 +404,11 @@
                   can_write: true,
                   can_manage: true,
                   can_edit_ingredients: true,
-                  features: { recipe_scale: true, session_servings: true },
+                  features: {
+                    recipe_scale: true,
+                    session_servings: true,
+                    recipe_list_filters: true,
+                  },
                 },
               ],
               version: "0.14.1",
@@ -516,12 +520,17 @@
             return report;
           }
           if (type === "mealie_atelier/recipes") {
-            const filtered = searchDemoRecipes(recipes, details, req.search || "");
+            let filtered = searchDemoRecipes(recipes, details, req.search || "");
+            if (req.favorites_only)
+              filtered = filtered.filter((r) => demoStudio.journal[r.slug]?.favorite);
+            const perPage = Math.min(60, Math.max(1, Number(req.per_page) || 24));
+            const page = Math.max(1, Number(req.page) || 1);
             return {
-              items: filtered.slice(((req.page || 1) - 1) * 24, (req.page || 1) * 24),
-              page: req.page || 1,
-              per_page: 24,
+              items: filtered.slice((page - 1) * perPage, page * perPage),
+              page,
+              per_page: perPage,
               total: filtered.length,
+              total_pages: Math.max(1, Math.ceil(filtered.length / perPage)),
             };
           }
           if (type === "mealie_atelier/recipe")

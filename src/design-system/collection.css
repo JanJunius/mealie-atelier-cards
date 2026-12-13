@@ -1,1 +1,35 @@
 /* Collection: count line, favorites heart, paging and tile badge. */
+/* The search field and the favorites heart share one row, also at 320 px. */
+.atelier .recipe-tools .search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 640px;
+}
+.atelier .recipe-tools .search-row .search {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.atelier .recipe-fav-filter {
+  color: var(--at-sub);
+}
+.atelier .recipe-fav-filter[aria-pressed="true"] {
+  color: var(--at-accent);
+  border-color: var(--at-accent);
+  background: color-mix(in srgb, var(--at-accent) 12%, var(--at-panel));
+}
+.atelier .recipe-fav-filter[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+/* One quiet line under the tools, not a claim row or a pill. */
+.atelier .recipe-count {
+  margin: -12px 0 18px;
+  color: var(--at-sub);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.atelier .recipe-tile .photo-index {
+  font-variant-numeric: tabular-nums;
+}

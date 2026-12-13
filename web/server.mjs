@@ -1117,6 +1117,8 @@ async function bridge(req) {
               uploads: true,
               ai: !!AI_KEY,
               recipe_filters: true,
+              // The recipes call takes the favorites, category, tag and order filters.
+              recipe_list_filters: true,
               // One journal for the whole household, so changing it needs write access.
               shared_journal: true,
               // Mealie's own star rating and favorite of the signed-in token user.

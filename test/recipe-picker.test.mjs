@@ -85,11 +85,16 @@ function fakeDom(card) {
 }
 
 /** A card in the plan dialog whose recipes endpoint is scripted by `respond(opts, call)`. */
-function pickerCard(respond, { detail = null } = {}) {
+function pickerCard(respond, { detail = null, filters = true } = {}) {
   mock.timers.enable({ apis: ["setTimeout"] });
   const cards = loadCards();
   const calls = [];
   const card = makeCard(cards, {
+    permissions: {
+      can_write: true,
+      can_manage: true,
+      features: filters ? { recipe_list_filters: true } : {},
+    },
     hass: {
       language: "en",
       callWS: async (message) => {
@@ -516,4 +521,30 @@ test("a picker list painted without a key press never scrolls the dialog around 
   );
   const typing = paintedCombobox({ reveal: true });
   assert.equal(typing.calls.length, 1, "a key press in the field still gets the option in view");
+});
+
+test("without the recipe_list_filters flag the picker shows no filter controls and sends plain keys", async () => {
+  const { card, calls } = pickerCard(() => page(rows(1, 3)), { filters: false });
+  await flush();
+  assert.equal(card._pickerFiltersMarkup(card._picker), "");
+  card._picker.filters = {
+    categories: ["dinner"],
+    tags: ["vegan"],
+    favorites: true,
+    order: "recent",
+  };
+  await card._pickerFetch(card._picker, 1);
+  assert.deepEqual(plain(calls[calls.length - 1]), { page: 1, per_page: 20, search: "" });
+});
+
+test("with the flag the picker shows the filter controls and sends the filter keys", async () => {
+  const { card, calls } = pickerCard(() => page(rows(1, 3)));
+  await flush();
+  assert.match(card._pickerFiltersMarkup(card._picker), /picker-order/);
+  card._picker.filters = { categories: ["dinner"], tags: [], favorites: true, order: "recent" };
+  await card._pickerFetch(card._picker, 1);
+  const last = plain(calls[calls.length - 1]);
+  assert.equal(last.favorites_only, true);
+  assert.equal(last.order, "recent");
+  assert.deepEqual(last.categories, ["dinner"]);
 });

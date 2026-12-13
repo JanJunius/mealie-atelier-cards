@@ -839,6 +839,7 @@ test("per-person accounts: roles gate bridge commands, uploads and the status pa
     assert.equal(admin.features.shopping_sync, false);
     assert.equal(admin.features.offline_queue, true);
     assert.equal(admin.features.recipe_scale, true);
+    assert.equal(admin.features.recipe_list_filters, true);
     assert.equal(admin.features.session_servings, true);
     assert.equal(admin.can_edit_ingredients, true);
     const shared = await statusOf("atelier", legacy);

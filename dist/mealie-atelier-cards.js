@@ -373,7 +373,7 @@ function translatePluralLabel(locale, key, count, values = {}) {
   return translateLabel(
     language,
     LABELS[language]?.[pluralKey] !== undefined ? pluralKey : `${key}.other`,
-    { ...values, count },
+    { count, ...values },
   );
 }
 
@@ -15233,6 +15233,40 @@ ha-card {
 }
 
 /* Collection: count line, favorites heart, paging and tile badge. */
+/* The search field and the favorites heart share one row, also at 320 px. */
+.atelier .recipe-tools .search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 640px;
+}
+.atelier .recipe-tools .search-row .search {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.atelier .recipe-fav-filter {
+  color: var(--at-sub);
+}
+.atelier .recipe-fav-filter[aria-pressed="true"] {
+  color: var(--at-accent);
+  border-color: var(--at-accent);
+  background: color-mix(in srgb, var(--at-accent) 12%, var(--at-panel));
+}
+.atelier .recipe-fav-filter[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+/* One quiet line under the tools, not a claim row or a pill. */
+.atelier .recipe-count {
+  margin: -12px 0 18px;
+  color: var(--at-sub);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.atelier .recipe-tile .photo-index {
+  font-variant-numeric: tabular-nums;
+}
 </style>`;
 // Every fetch signs image URLs anew (a 2 h signature). Reusing the first one per recipe photo keeps
 // re-renders on the browser cache instead of reloading every photo; a new photo changes `image`.
@@ -16452,12 +16486,15 @@ class MealieAtelierCard extends HTMLElement {
     const upstreamTotalPages = Number(payload?.total_pages ?? payload?.totalPages);
     const totalCount = Number.isFinite(total) ? total : items.length;
     this._providerTruncated = rows.length >= NATIVE_RESULT_LIMIT || totalCount > items.length;
+    if (!String(search || "").trim())
+      this._recipesTotal = this._providerTruncated ? null : totalCount;
+    const size = this._pageSize();
     return {
       items,
       total: totalCount,
       page: this._page || 1,
-      per_page: 24,
-      total_pages: Math.max(1, Math.ceil(items.length / 24)),
+      per_page: size,
+      total_pages: Math.max(1, Math.ceil(items.length / size)),
       provider: "home_assistant",
       upstream: {
         page: Number.isFinite(upstreamPage) ? upstreamPage : 1,
@@ -16509,8 +16546,9 @@ class MealieAtelierCard extends HTMLElement {
         await this._refreshNative();
       } else {
         this._providerActive = "atelier";
+        const recipesPayload = this._recipesPayload();
         const calls = [
-          this._ws("recipes", { page: this._page, per_page: 24, search: this._query }),
+          this._ws("recipes", recipesPayload),
           this._ws("mealplan", {
             start: dateYmd(this._weekStart),
             end: dateYmd(addDays(this._weekStart, this._planDayCount() - 1)),
@@ -16538,6 +16576,10 @@ class MealieAtelierCard extends HTMLElement {
             );
           }
         });
+        if (result[0].status === "fulfilled") {
+          this._noteRecipes(result[0].value, recipesPayload);
+          await this._clampRecipePage();
+        }
         if (failures.length) {
           this._error = failures[0];
           this._errorCode = failedErrors.find((e) => typeof e?.code === "string")?.code || "";
@@ -16589,16 +16631,64 @@ class MealieAtelierCard extends HTMLElement {
       // END feature H
     }
   }
+  /** The recipes request of the paged list; the favorites filter only goes out where it is usable. */
+  _recipesPayload() {
+    const payload = { page: this._page, per_page: this._pageSize(), search: this._query };
+    if (this._favoritesActive()) payload.favorites_only = true;
+    return payload;
+  }
+  /** Remembers the collection total from an answer that no search or favorites filter narrowed. */
+  _noteRecipes(answer, payload) {
+    if (payload.search || payload.favorites_only) return;
+    const total = answer?.total == null ? NaN : Number(answer.total);
+    this._recipesTotal = Number.isFinite(total) ? total : null;
+  }
+  /** A page past the end (recipes were removed meanwhile) asks once more for the last page. */
+  async _clampRecipePage() {
+    const answer = this._data.recipes;
+    const total = Number(answer?.total);
+    const perPage = Number(answer?.per_page) || this._pageSize();
+    if (asArray(answer?.items).length || !(total > 0) || this._page <= 1) return;
+    this._page = Math.max(1, Math.ceil(total / perPage));
+    const payload = this._recipesPayload();
+    try {
+      this._data.recipes = await this._ws("recipes", payload);
+      this._noteRecipes(this._data.recipes, payload);
+    } catch {
+      // The empty page stays; the pager still lets the person go back.
+    }
+  }
+  /** Ids and slugs of every favorite (at most 200, what the Bridge returns), for the cookbook filter. */
+  async _loadFavoriteIds() {
+    const ids = [];
+    const slugs = [];
+    for (let page = 1; ids.length < 200; page++) {
+      const answer = await this._ws("recipes", { page, per_page: 60, favorites_only: true });
+      const items = asArray(answer?.items);
+      for (const item of items) {
+        ids.push(item.id);
+        slugs.push(item.slug);
+      }
+      if (!items.length || ids.length >= Number(answer?.total)) break;
+    }
+    this._favoriteIds = new Set(ids);
+    this._favoriteSlugs = new Set(slugs);
+  }
+  async _reloadFavoritesList() {
+    if (this._bookFilterList()) {
+      await this._loadFavoriteIds().catch(() => {});
+      this._render();
+    } else await this._searchRecipes();
+  }
   async _searchRecipes() {
     try {
       if (this._providerActive === "home_assistant") {
         this._data.recipes = await this._nativeRecipes(this._query);
       } else {
-        this._data.recipes = await this._ws("recipes", {
-          page: this._page,
-          per_page: 24,
-          search: this._query,
-        });
+        const payload = this._recipesPayload();
+        this._data.recipes = await this._ws("recipes", payload);
+        this._noteRecipes(this._data.recipes, payload);
+        await this._clampRecipePage();
       }
       this._loadFailed = false;
       this._failedParts?.delete("recipes");
@@ -17874,6 +17964,10 @@ class MealieAtelierCard extends HTMLElement {
       if (favorite !== held.favorite) {
         await this._ws("recipe_favorite", { slug, favorite });
         held.favorite = favorite;
+        this._favoriteIds = null;
+        this._favoriteSlugs = null;
+        // The open dialog keeps the page; the list behind it follows once the write is in.
+        if (this._favoritesActive()) void this._reloadFavoritesList();
       }
       return true;
     } catch {
@@ -18848,6 +18942,21 @@ class MealieAtelierCard extends HTMLElement {
         () => this._render(),
         action === "step-check" ? null : `[data-action="${action}"][data-value="${n}"]`,
       );
+      return;
+    }
+    if (action === "recipe-favorites") {
+      if (!this._canFilterFavorites()) return;
+      this._favoritesOnly = !this._favoritesOnly;
+      this._page = 1;
+      if (this._cookbookFilter && this._favoritesOnly) {
+        try {
+          await this._loadFavoriteIds();
+        } catch (err) {
+          this._error = this._errorText(err);
+        }
+        this._render();
+      } else if (this._bookFilterList()) this._render();
+      else await this._searchRecipes();
       return;
     }
     if (action === "page") {
@@ -19957,12 +20066,15 @@ const viewMethods = {
       recipes &&
         !this._loadFailed &&
         !this._query &&
+        !this._favoritesActive() &&
         (recipes.total ?? asArray(recipes.items).length) === 0 &&
         !asArray(recipes.items).length,
     );
   },
   _stats() {
-    const total = this._data.recipes?.total ?? asArray(this._data.recipes?.items).length;
+    // The collection total stays put while a search or the favorites filter narrows the list.
+    const total =
+      this._recipesTotal ?? this._data.recipes?.total ?? asArray(this._data.recipes?.items).length;
     const items = asArray(this._data.shopping?.items);
     const active = this._activeList
       ? items.filter((i) => String(i.shoppingListId) === this._activeList)
@@ -19979,9 +20091,12 @@ const viewMethods = {
     const query = String(this._query || "")
       .trim()
       .toLowerCase();
+    const favorites = this._favoritesActive();
+    // Until the favorite slugs are loaded the list is not narrowed, the heart handler loads them first.
     return this._fullCatalog.filter(
       (r) =>
         AtelierStudio.matchesCookbook(r, book) &&
+        (!favorites || !this._favoriteSlugs || this._favoriteSlugs.has(r.slug)) &&
         (!query ||
           String(r.name || "")
             .toLowerCase()
@@ -20129,25 +20244,94 @@ const viewMethods = {
     this._cookbookFilter = slug;
     this._page = 1;
     // Filtering must cover every recipe, not the loaded page, so the full catalog comes first.
-    (slug && !this._fullCatalog?.length ? this._studioCatalog() : Promise.resolve()).then(() =>
-      this._render(),
-    );
+    (slug && !this._fullCatalog?.length ? this._studioCatalog() : Promise.resolve())
+      .then(() =>
+        slug && this._favoritesActive() && !this._favoriteSlugs
+          ? this._loadFavoriteIds()
+          : undefined,
+      )
+      .catch(() => {})
+      .then(() => this._render());
   },
   _recipeTools() {
-    return `<div class="recipe-tools"><label class="search">${icon("search", 17)}<input type="search" data-input="search" aria-label="${esc(this.t("search"))}" autocomplete="off" placeholder="${esc(this.t("search"))}" value="${esc(this._query)}"></label>${this._bookFilterField()}${this._permissions.can_manage && !this._loadFailed && !this._failedParts?.has("recipes") ? `<button class="btn tiny" data-action="create-form">${icon("plus", 14)} ${esc(this.t("create"))}</button>` : ""}</div>`;
+    const heart = this._canFilterFavorites()
+      ? `<button class="icon-btn recipe-fav-filter" type="button" data-action="recipe-favorites" aria-pressed="${this._favoritesActive()}" aria-label="${esc(this.t("recipeFavoritesFilter"))}" title="${esc(this.t("recipeFavoritesFilter"))}">${icon("heart", 18)}</button>`
+      : "";
+    return `<div class="recipe-tools"><div class="search-row"><label class="search">${icon("search", 17)}<input type="search" data-input="search" aria-label="${esc(this.t("search"))}" autocomplete="off" placeholder="${esc(this.t("search"))}" value="${esc(this._query)}"></label>${heart}</div>${this._bookFilterField()}${this._permissions.can_manage && !this._loadFailed && !this._failedParts?.has("recipes") ? `<button class="btn tiny" data-action="create-form">${icon("plus", 14)} ${esc(this.t("create"))}</button>` : ""}</div>`;
   },
-  _recipes(limit = 24) {
-    const recipes = asArray(this._data.recipes?.items);
-    const bookList = limit === 24 ? this._bookFilterList() : null;
-    const localPage = this._providerActive === "home_assistant" && limit === 24;
-    const list = bookList
-      ? bookList.slice((this._page - 1) * limit, this._page * limit)
-      : localPage
-        ? recipes.slice((this._page - 1) * limit, this._page * limit)
-        : recipes.slice(0, limit);
+  /** Favorites filter is on and usable (needs the Bridge flag or the web app, never the native provider). */
+  _favoritesActive() {
+    return Boolean(this._favoritesOnly) && this._canFilterFavorites();
+  },
+  _canFilterFavorites() {
+    return (
+      this._permissions?.features?.recipe_list_filters === true &&
+      this._providerActive !== "home_assistant"
+    );
+  },
+  /** The current list as `{ items, total, page, perPage }`: cookbook (local), native (local) or the server page. */
+  _recipeResult() {
+    const size = this._pageSize();
+    const bookList = this._bookFilterList();
+    const local =
+      bookList ||
+      (this._providerActive === "home_assistant" ? asArray(this._data.recipes?.items) : null);
+    if (local) {
+      const last = Math.max(1, Math.ceil(local.length / size));
+      this._page = Math.min(Math.max(1, this._page), last);
+      return {
+        items: local.slice((this._page - 1) * size, this._page * size),
+        total: local.length,
+        page: this._page,
+        perPage: size,
+      };
+    }
+    const data = this._data.recipes;
+    const total = data?.total == null ? NaN : Number(data.total);
+    return {
+      items: asArray(data?.items),
+      total: Number.isFinite(total) ? total : null,
+      page: Number(data?.page) || this._page,
+      perPage: Number(data?.per_page || data?.perPage) || size,
+    };
+  },
+  /** The quiet count line of the recipes view: "32 recipes", "5 of 32 recipes" or "5 matches". */
+  _recipeCount() {
+    if (!this._data.recipes || this._loadFailed || this._failedParts?.has("recipes")) return "";
+    const total = this._recipeResult().total;
+    if (!Number.isFinite(total)) return "";
+    const fmt = (n) => new Intl.NumberFormat(this._language).format(n);
+    const filtered = this._query || this._favoritesActive() || this._bookFilterList();
+    if (!filtered) return this.tp("recipeCount", total, { count: fmt(total) });
+    if (Number.isFinite(this._recipesTotal))
+      return this.tp("recipeCountOf", this._recipesTotal, {
+        count: fmt(this._recipesTotal),
+        shown: fmt(total),
+      });
+    return this.tp("recipeCountMatches", total, { count: fmt(total) });
+  },
+  _recipeCountLine() {
+    const text = this._recipeCount();
+    return text ? `<p class="recipe-count" aria-live="polite">${esc(text)}</p>` : "";
+  },
+  _recipes(limit = null) {
+    const paged = limit === null;
+    const result = paged
+      ? this._recipeResult()
+      : { items: asArray(this._data.recipes?.items).slice(0, limit), page: 1 };
+    const list = result.items;
+    // The featured lists count against the collection only while they show the unfiltered first page.
+    if (!paged)
+      result.total =
+        this._query ||
+        this._favoritesActive() ||
+        this._bookFilterList() ||
+        Number(this._data.recipes?.page || this._page) !== 1
+          ? null
+          : this._recipesTotal;
     const ratio =
       { portrait: "4/5", square: "1/1", landscape: "4/3" }[this._design.photo_ratio] || "4/5";
-    return `<div class="recipe-grid ${limit < 24 ? "is-featured" : ""}" style="--at-cols:${Math.min(4, Math.max(1, Number(this._design.columns) || 3))};--at-tile-ratio:${ratio}">${list
+    return `<div class="recipe-grid ${paged ? "" : "is-featured"}" style="--at-cols:${Math.min(4, Math.max(1, Number(this._design.columns) || 3))};--at-tile-ratio:${ratio}">${list
       .map((recipe, idx) => {
         const category =
           recipe.recipeCategory?.[0]?.name || recipe.recipeCategory?.[0] || this.t("featured");
@@ -20155,20 +20339,26 @@ const viewMethods = {
         const photo = this._photo(recipe);
         const time = AtelierStudio.formatTime(recipe.totalTime, this._language);
         const timeLabel = time || this.t("uiMealieRecipeFallback");
-        return `<button class="recipe-tile" data-tile data-action="open-recipe" data-value="${esc(recipe.slug)}" aria-label="${esc(recipe.name)}"><div class="tile-image tint${idx % 4}">${photo}<div class="photo-index">ATELIER / ${String(idx + 1).padStart(2, "0")}</div>${image ? `<div class="placeholder" aria-hidden="true"><span>${esc(recipe.name)}</span></div>` : ""}</div><div class="tile-body"><small>${esc(AtelierStudio.capsLabel(category))}</small><h3>${esc(recipe.name)}</h3><div class="tile-meta">${icon(time ? "clock" : "book", 13)}${esc(timeLabel)}</div><span class="tile-open">${icon("arrow", 13)}</span></div></button>`;
+        const pos = paged ? (result.page - 1) * result.perPage + idx + 1 : idx + 1;
+        const total = Number.isFinite(result.total) ? result.total : null;
+        const digits = Math.max(2, String(total ?? pos).length);
+        const badge =
+          String(pos).padStart(digits, "0") +
+          (total === null ? "" : ` / ${String(total).padStart(digits, "0")}`);
+        return `<button class="recipe-tile" data-tile data-action="open-recipe" data-value="${esc(recipe.slug)}" aria-label="${esc(recipe.name)}"><div class="tile-image tint${idx % 4}">${photo}<div class="photo-index" aria-hidden="true">${badge}</div>${image ? `<div class="placeholder" aria-hidden="true"><span>${esc(recipe.name)}</span></div>` : ""}</div><div class="tile-body"><small>${esc(AtelierStudio.capsLabel(category))}</small><h3>${esc(recipe.name)}</h3><div class="tile-meta">${icon(time ? "clock" : "book", 13)}${esc(timeLabel)}</div><span class="tile-open">${icon("arrow", 13)}</span></div></button>`;
       })
       .join(
         "",
-      )}</div>${this._providerActive === "home_assistant" ? `<p class="provider-note" role="status">${this.t("uiUpTo500MatchesThroughHomeAssistantPhotosAndAtelierWriteFeaturesStayDisabledForSecurity")}</p>${this._providerTruncated ? `<p class="provider-note" role="status">${esc(this.t("uiProviderResultsTruncated", { limit: NATIVE_RESULT_LIMIT }))}</p>` : ""}` : ""}${!list.length && !this._loadErrorShown() && (this._loadFailed || this._failedParts?.has("recipes")) ? `<div class="notice load-failed" role="status">${icon("book")} ${esc(this.t("offline"))}</div>` : ""}${!list.length && !this._loadFailed ? `<div class="notice">${icon("book")} ${esc(this._libraryEmpty() ? this.t("uiEmptyLibrary") : this._query ? this.t("uiNoSearchResults", { query: this._query }) : this.t("noRecipes"))}</div>` : ""}`;
+      )}</div>${this._providerActive === "home_assistant" ? `<p class="provider-note" role="status">${this.t("uiUpTo500MatchesThroughHomeAssistantPhotosAndAtelierWriteFeaturesStayDisabledForSecurity")}</p>${this._providerTruncated ? `<p class="provider-note" role="status">${esc(this.t("uiProviderResultsTruncated", { limit: NATIVE_RESULT_LIMIT }))}</p>` : ""}` : ""}${!list.length && !this._loadErrorShown() && (this._loadFailed || this._failedParts?.has("recipes")) ? `<div class="notice load-failed" role="status">${icon("book")} ${esc(this.t("offline"))}</div>` : ""}${!list.length && !this._loadFailed ? `<div class="notice">${icon("book")} ${esc(this._libraryEmpty() ? this.t("uiEmptyLibrary") : this._favoritesActive() ? (this._query ? this.t("recipeFavoritesNoMatch", { query: this._query }) : this.t("recipeFavoritesEmpty", { journal: this.t("journal"), remember: this.t("uiRememberAsFavoriteRecipe") })) : this._query ? this.t("uiNoSearchResults", { query: this._query }) : this.t("noRecipes"))}</div>` : ""}`;
   },
   _pagination() {
     const bookList = this._bookFilterList();
     const page = bookList
-      ? { page: this._page, total: bookList.length, per_page: 24 }
+      ? { page: this._page, total: bookList.length, per_page: this._pageSize() }
       : this._data.recipes || {};
     const p = Number(page.page || this._page);
     const total = Number(page.total || 0);
-    const size = Number(page.per_page || page.perPage || 24);
+    const size = Number(page.per_page || page.perPage || this._pageSize());
     const last = Math.max(1, Math.ceil(total / Math.max(size, 1)));
     if (last <= 1) return "";
     return `<div class="pager"><button class="btn tiny" data-action="page" data-value="${p - 1}" ${p <= 1 ? "disabled" : ""}>${esc(this.t("back"))}</button><span>${p} / ${last}</span><button class="btn tiny" data-action="page" data-value="${p + 1}" ${p >= last ? "disabled" : ""}>${esc(this.t("next"))}</button></div>`;
@@ -20495,7 +20685,7 @@ const viewMethods = {
       <section class="section"><div class="heading"><h2>${esc(this.t("list"))}</h2><button class="btn plain" data-action="nav" data-value="shopping">${esc(this.t("shopping"))} ${icon("arrow", 14)}</button></div>${this._shopping()}</section>`;
     if (view === "today") return this._today();
     if (view === "recipes")
-      return `${this._intro(this.t("collections"), this.t("recipesSub"), this.t("eyebrow"))}${this._recipeTools()}${this._recipes()}${this._pagination()}`;
+      return `${this._intro(this.t("collections"), this.t("recipesSub"), this.t("eyebrow"))}${this._recipeTools()}${this._recipeCountLine()}${this._recipes()}${this._pagination()}`;
     if (view === "mealplan")
       return `${this._intro(this.t("week"), this.t("mealplanSub"), this.t("eyebrow"))}<div class="heading"><div><h2>${esc(this._planMonthLabel())}</h2><p>${esc(this._dayRange(this._weekStart, this._planDayCount()))}</p></div><div class="toolbar"><button class="btn tiny" data-action="week-prev">${esc(this.t("back"))}</button><button class="btn tiny" data-action="week-today"${this._planShowsCurrentWeek() ? " disabled" : ""}>${esc(this.t("today"))}</button><button class="btn tiny" data-action="week-next">${esc(this.t("next"))}</button></div></div>${this._planMovable() ? `<p class="plan-move-hint">${esc(this.t(globalThis.matchMedia?.("(hover: none)")?.matches ? "planMoveHintTouch" : "planMoveHint"))}</p>` : ""}${this._config.week_days === 7 ? `<p class="week-swipe-hint">${this.t("uiSwipeToBrowseAllSevenDays")}</p>` : ""}${this._weekStack()}`;
     if (view === "shopping")
@@ -25146,6 +25336,8 @@ const recipePickerMethods = {
       };
     }
     const payload = { page, per_page: PICKER_PAGE_SIZE, search: s.query };
+    if (this._permissions?.features?.recipe_list_filters !== true)
+      return this._ws("recipes", payload);
     if (s.filters.categories.length) payload.categories = [...s.filters.categories];
     if (s.filters.tags.length) payload.tags = [...s.filters.tags];
     if (s.filters.favorites) payload.favorites_only = true;
@@ -25324,7 +25516,8 @@ const recipePickerMethods = {
       <div class="picker-options" id="${panelId}" role="group" aria-label="${esc(label)}" ${open ? "" : "hidden"}>${entries.map((e) => `<label><input type="checkbox" data-input="picker-${key}" value="${esc(e.slug)}" ${picked.includes(e.slug) ? "checked" : ""}> <span>${esc(e.name || e.slug)}</span></label>`).join("")}</div></div>`;
   },
   _pickerFiltersMarkup(s) {
-    if (s.native) return "";
+    // Older Bridges reject the sort, category, tag and favorites keys: show the controls only when announced.
+    if (s.native || this._permissions?.features?.recipe_list_filters !== true) return "";
     const usable = (list) => asArray(list).filter((e) => e?.slug);
     const groups = [];
     if (usable(s.meta?.categories).length)

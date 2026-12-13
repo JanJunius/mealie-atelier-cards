@@ -90,7 +90,10 @@ test("at least three recipes keep a note-only row", () => {
 });
 
 test("preview maps parts, step references and the capability flags", () => {
-  assert.match(preview, /features: \{ recipe_scale: true, session_servings: true \}/);
+  assert.match(
+    preview,
+    /features: \{\s*recipe_scale: true,\s*session_servings: true,\s*recipe_list_filters: true,?\s*\}/,
+  );
   assert.match(preview, /referenceId = "demo-ing-" \+ index \+ "-" \+ i/);
   assert.match(preview, /ingredientReferences:/);
   assert.match(preview, /referenceId: "demo-ing-" \+ index \+ "-" \+ i/);
