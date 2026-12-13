@@ -1,1 +1,147 @@
 /* Recipe dialog layout: window and full screen view, reading sizes. */
+
+/* Window view: the dialog is the container its columns react to. The full view uses the backdrop (it has the same
+   width) because a container query cannot restyle the container itself. */
+.atelier .modal.recipe-modal:not(.is-full) {
+  container: atelier-dialog / inline-size;
+}
+.atelier .modal-backdrop.is-full {
+  container: atelier-dialog / inline-size;
+  padding: 0;
+  backdrop-filter: none;
+}
+
+/* Reading sizes, both views. */
+.atelier .modal.recipe-modal .step-text {
+  font-size: 15px;
+  line-height: 1.6;
+}
+.atelier .modal.recipe-modal .step-summary {
+  font-size: 18px;
+}
+.atelier .modal.recipe-modal .ingredient > span {
+  font-size: 15px;
+}
+.atelier .modal.recipe-modal .step-photos {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+.atelier .modal.recipe-modal .step-photo {
+  max-height: 340px;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .atelier .modal.recipe-modal .step-photo {
+    max-height: 180px;
+  }
+}
+
+/* Window view on wide screens. */
+@media (min-width: 1100px) and (min-height: 701px) {
+  .atelier .modal.large.recipe-modal:not(.is-full) {
+    width: min(1160px, 100%);
+  }
+  .atelier .modal.large.recipe-modal:not(.is-full) > .modal-hero {
+    height: clamp(230px, 30cqi, 400px);
+  }
+}
+@container atelier-dialog (min-width: 1000px) {
+  .atelier .modal.recipe-modal:not(.is-full) .detail-cols {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.35fr);
+  }
+}
+
+/* Full view, all sizes: the dialog covers the viewport. */
+.atelier .modal.large.recipe-modal.is-full {
+  width: 100%;
+  max-width: none;
+  height: calc(100dvh);
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Full view, stacked: photo band on top, the dialog scrolls. */
+@media (orientation: portrait), (min-height: 521px) {
+  .atelier .modal.large.recipe-modal.is-full {
+    --rv-pad: clamp(20px, 3cqi, 40px);
+    display: block;
+    overflow-y: auto;
+  }
+  .atelier .modal.large.recipe-modal.is-full > .modal-hero {
+    height: clamp(170px, 40cqi, 420px);
+    min-height: 0;
+  }
+  .atelier .modal.large.recipe-modal.is-full > .modal-content {
+    max-height: none;
+    overflow: visible;
+    padding: var(--rv-pad) calc(var(--rv-pad) + env(safe-area-inset-right))
+      calc(var(--rv-pad) + env(safe-area-inset-bottom))
+      calc(var(--rv-pad) + env(safe-area-inset-left));
+  }
+  .atelier .modal.large.recipe-modal.is-full > .modal-close {
+    position: sticky;
+    top: max(20px, env(safe-area-inset-top));
+    margin: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+      calc(-20px - var(--at-close-size, 48px)) auto;
+  }
+  .atelier .modal.recipe-modal.is-full .detail-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (orientation: portrait), (min-height: 521px) {
+  @container atelier-dialog (min-width: 700px) {
+    .atelier .modal.recipe-modal.is-full .detail-cols {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr);
+    }
+  }
+}
+
+/* Full view, split: photo column on the left, the text column scrolls. */
+@media (orientation: landscape) and (min-height: 521px) {
+  @container atelier-dialog (min-width: 900px) {
+    .atelier .modal.large.recipe-modal.is-full {
+      display: grid;
+      grid-template-columns: minmax(300px, 36%) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      overflow: hidden;
+    }
+    .atelier .modal.large.recipe-modal.is-full > .modal-hero {
+      grid-column: 1;
+      grid-row: 1;
+      height: 100%;
+    }
+    .atelier .modal.large.recipe-modal.is-full > .modal-content {
+      grid-column: 2;
+      grid-row: 1;
+      max-height: 100%;
+      overflow-y: auto;
+    }
+    .atelier .modal.large.recipe-modal.is-full > .modal-close {
+      position: absolute;
+      top: max(20px, env(safe-area-inset-top));
+      right: max(20px, env(safe-area-inset-right));
+      margin: 0;
+    }
+    .atelier .modal.large.recipe-modal.is-full > .modal-bar-title {
+      display: none;
+    }
+    .atelier .modal.recipe-modal.is-full .detail-cols {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @container atelier-dialog (min-width: 1200px) {
+    .atelier .modal.recipe-modal.is-full .detail-cols {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr);
+    }
+  }
+}
+
+/* Full view on a short landscape phone: the existing split stays, only the frame goes. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .atelier .modal-backdrop.is-full {
+    padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  }
+  .atelier .modal.large.recipe-modal.is-full {
+    height: 100dvh;
+  }
+}

@@ -1831,7 +1831,7 @@ class MealieAtelierCard extends HTMLElement {
     const displayedModal = modalChanged
       ? modalMarkup
       : modalMarkup
-          .replace('class="modal-backdrop"', 'class="modal-backdrop modal-stable"')
+          .replace('class="modal-backdrop', 'class="modal-backdrop modal-stable')
           .replace(
             'class="modal ',
             `class="modal modal-stable${this._carriesBarOn() ? " bar-on" : ""} `,
@@ -3382,6 +3382,41 @@ class MealieAtelierCard extends HTMLElement {
     if (action === "create-list-form") {
       this._modal = "create-list";
       this._render();
+      return;
+    }
+    if (action === "recipe-view-toggle") {
+      // Switching between window and full view re-lays the dialog out: keep the same block of the
+      // recipe at the same height on screen, in whichever element scrolls (dialog or text column).
+      const reading = () => {
+        const modal = this.shadowRoot.querySelector(".modal");
+        const column = modal?.querySelector(":scope > .modal-content");
+        const scroller =
+          column && getComputedStyle(column).overflowY !== "visible" ? column : modal;
+        const blocks = modal
+          ? [
+              ...modal.querySelectorAll(
+                ".modal-content :is(h2, h3, .ingredient, .recipe-step-row, .recipe-note)",
+              ),
+            ]
+          : [];
+        return { scroller, blocks };
+      };
+      const before = reading();
+      const top = before.scroller?.getBoundingClientRect().top || 0;
+      const index = before.blocks.findIndex((el) => el.getBoundingClientRect().bottom > top);
+      const offset = index >= 0 ? before.blocks[index].getBoundingClientRect().top - top : 0;
+      this._setDesign("recipe_view", this._recipeView() === "full" ? "window" : "full");
+      const after = reading();
+      if (index >= 0 && after.scroller && after.blocks[index]) {
+        const shift =
+          after.blocks[index].getBoundingClientRect().top -
+          after.scroller.getBoundingClientRect().top -
+          offset;
+        after.scroller.scrollTop += shift / this._displayScale();
+      }
+      this.shadowRoot
+        .querySelector('[data-action="recipe-view-toggle"]')
+        ?.focus?.({ preventScroll: true });
       return;
     }
     if (action === "recipe-to-list-form") {

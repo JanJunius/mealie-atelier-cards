@@ -15028,6 +15028,152 @@ ha-card {
 
 /* Recipe dialog layout: window and full screen view, reading sizes. */
 
+/* Window view: the dialog is the container its columns react to. The full view uses the backdrop (it has the same
+   width) because a container query cannot restyle the container itself. */
+.atelier .modal.recipe-modal:not(.is-full) {
+  container: atelier-dialog / inline-size;
+}
+.atelier .modal-backdrop.is-full {
+  container: atelier-dialog / inline-size;
+  padding: 0;
+  backdrop-filter: none;
+}
+
+/* Reading sizes, both views. */
+.atelier .modal.recipe-modal .step-text {
+  font-size: 15px;
+  line-height: 1.6;
+}
+.atelier .modal.recipe-modal .step-summary {
+  font-size: 18px;
+}
+.atelier .modal.recipe-modal .ingredient > span {
+  font-size: 15px;
+}
+.atelier .modal.recipe-modal .step-photos {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+.atelier .modal.recipe-modal .step-photo {
+  max-height: 340px;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .atelier .modal.recipe-modal .step-photo {
+    max-height: 180px;
+  }
+}
+
+/* Window view on wide screens. */
+@media (min-width: 1100px) and (min-height: 701px) {
+  .atelier .modal.large.recipe-modal:not(.is-full) {
+    width: min(1160px, 100%);
+  }
+  .atelier .modal.large.recipe-modal:not(.is-full) > .modal-hero {
+    height: clamp(230px, 30cqi, 400px);
+  }
+}
+@container atelier-dialog (min-width: 1000px) {
+  .atelier .modal.recipe-modal:not(.is-full) .detail-cols {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.35fr);
+  }
+}
+
+/* Full view, all sizes: the dialog covers the viewport. */
+.atelier .modal.large.recipe-modal.is-full {
+  width: 100%;
+  max-width: none;
+  height: calc(100dvh);
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Full view, stacked: photo band on top, the dialog scrolls. */
+@media (orientation: portrait), (min-height: 521px) {
+  .atelier .modal.large.recipe-modal.is-full {
+    --rv-pad: clamp(20px, 3cqi, 40px);
+    display: block;
+    overflow-y: auto;
+  }
+  .atelier .modal.large.recipe-modal.is-full > .modal-hero {
+    height: clamp(170px, 40cqi, 420px);
+    min-height: 0;
+  }
+  .atelier .modal.large.recipe-modal.is-full > .modal-content {
+    max-height: none;
+    overflow: visible;
+    padding: var(--rv-pad) calc(var(--rv-pad) + env(safe-area-inset-right))
+      calc(var(--rv-pad) + env(safe-area-inset-bottom))
+      calc(var(--rv-pad) + env(safe-area-inset-left));
+  }
+  .atelier .modal.large.recipe-modal.is-full > .modal-close {
+    position: sticky;
+    top: max(20px, env(safe-area-inset-top));
+    margin: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+      calc(-20px - var(--at-close-size, 48px)) auto;
+  }
+  .atelier .modal.recipe-modal.is-full .detail-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (orientation: portrait), (min-height: 521px) {
+  @container atelier-dialog (min-width: 700px) {
+    .atelier .modal.recipe-modal.is-full .detail-cols {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr);
+    }
+  }
+}
+
+/* Full view, split: photo column on the left, the text column scrolls. */
+@media (orientation: landscape) and (min-height: 521px) {
+  @container atelier-dialog (min-width: 900px) {
+    .atelier .modal.large.recipe-modal.is-full {
+      display: grid;
+      grid-template-columns: minmax(300px, 36%) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      overflow: hidden;
+    }
+    .atelier .modal.large.recipe-modal.is-full > .modal-hero {
+      grid-column: 1;
+      grid-row: 1;
+      height: 100%;
+    }
+    .atelier .modal.large.recipe-modal.is-full > .modal-content {
+      grid-column: 2;
+      grid-row: 1;
+      max-height: 100%;
+      overflow-y: auto;
+    }
+    .atelier .modal.large.recipe-modal.is-full > .modal-close {
+      position: absolute;
+      top: max(20px, env(safe-area-inset-top));
+      right: max(20px, env(safe-area-inset-right));
+      margin: 0;
+    }
+    .atelier .modal.large.recipe-modal.is-full > .modal-bar-title {
+      display: none;
+    }
+    .atelier .modal.recipe-modal.is-full .detail-cols {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @container atelier-dialog (min-width: 1200px) {
+    .atelier .modal.recipe-modal.is-full .detail-cols {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr);
+    }
+  }
+}
+
+/* Full view on a short landscape phone: the existing split stays, only the frame goes. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .atelier .modal-backdrop.is-full {
+    padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  }
+  .atelier .modal.large.recipe-modal.is-full {
+    height: 100dvh;
+  }
+}
+
 /* Recipe steps: done, folded and current states. */
 
 /* Collection: count line, favorites heart, paging and tile badge. */
@@ -16937,7 +17083,7 @@ class MealieAtelierCard extends HTMLElement {
     const displayedModal = modalChanged
       ? modalMarkup
       : modalMarkup
-          .replace('class="modal-backdrop"', 'class="modal-backdrop modal-stable"')
+          .replace('class="modal-backdrop', 'class="modal-backdrop modal-stable')
           .replace(
             'class="modal ',
             `class="modal modal-stable${this._carriesBarOn() ? " bar-on" : ""} `,
@@ -18488,6 +18634,41 @@ class MealieAtelierCard extends HTMLElement {
     if (action === "create-list-form") {
       this._modal = "create-list";
       this._render();
+      return;
+    }
+    if (action === "recipe-view-toggle") {
+      // Switching between window and full view re-lays the dialog out: keep the same block of the
+      // recipe at the same height on screen, in whichever element scrolls (dialog or text column).
+      const reading = () => {
+        const modal = this.shadowRoot.querySelector(".modal");
+        const column = modal?.querySelector(":scope > .modal-content");
+        const scroller =
+          column && getComputedStyle(column).overflowY !== "visible" ? column : modal;
+        const blocks = modal
+          ? [
+              ...modal.querySelectorAll(
+                ".modal-content :is(h2, h3, .ingredient, .recipe-step-row, .recipe-note)",
+              ),
+            ]
+          : [];
+        return { scroller, blocks };
+      };
+      const before = reading();
+      const top = before.scroller?.getBoundingClientRect().top || 0;
+      const index = before.blocks.findIndex((el) => el.getBoundingClientRect().bottom > top);
+      const offset = index >= 0 ? before.blocks[index].getBoundingClientRect().top - top : 0;
+      this._setDesign("recipe_view", this._recipeView() === "full" ? "window" : "full");
+      const after = reading();
+      if (index >= 0 && after.scroller && after.blocks[index]) {
+        const shift =
+          after.blocks[index].getBoundingClientRect().top -
+          after.scroller.getBoundingClientRect().top -
+          offset;
+        after.scroller.scrollTop += shift / this._displayScale();
+      }
+      this.shadowRoot
+        .querySelector('[data-action="recipe-view-toggle"]')
+        ?.focus?.({ preventScroll: true });
       return;
     }
     if (action === "recipe-to-list-form") {
@@ -20517,10 +20698,10 @@ const dialogMethods = {
           return `<div class="recipe-step-row" role="listitem">${sectionHeading}<div class="step ${this._checkedSteps.has(i) ? "active" : ""}" data-action="step-check" data-value="${i}"><button class="step-number step-toggle at-numeral" type="button" data-action="step-check" data-value="${i}" aria-pressed="${this._checkedSteps.has(i)}" aria-label="${esc(`${this.t("uiStep")} ${i + 1}`)}">${String(i + 1).padStart(2, "0")}</button><span class="step-copy">${summary ? `<strong class="step-summary">${inlineMarkdown(summary)}</strong>` : ""}<span class="step-text">${inlineMarkdown(instructionText(step))}</span>${photos ? `<span class="step-photos">${photos}</span>` : ""}</span></div>`;
         })
         .join("");
-      size = "large";
+      size = `large recipe-modal${this._recipeView() === "full" ? " is-full" : ""}`;
       content = `<div class="modal-hero">${img || icon("utensils", 78)}</div><div class="modal-content"><div class="eyebrow">${esc(recipeEyebrow)}</div><h2 class="recipe-title">${esc(recipe.name)}</h2><p class="description">${inlineMarkdown(recipe.description || "")}</p>
         <div class="recipe-meta">${clockTime ? `<span class="pill">${icon("clock", 12)} ${esc(clockTime)}</span>` : ""}${scaledYield ? `<span class="pill">${icon(yieldIcon, 12)} ${esc(scaledYield)}</span>` : ""}</div>
-        <div class="recipe-actions"><div class="toolbar recipe-actions-main"><button class="btn primary" data-action="cook-start" ${!steps.length ? "disabled" : ""}>${icon("utensils", 16)} ${esc(this.t("cookStart"))}</button>${this._permissions.can_write ? `<button class="btn" data-action="recipe-to-list-form">${icon("cart", 16)} ${esc(this.t("shoppingFromRecipe"))}</button><button class="btn" data-action="plan-form" data-value="${dateYmd(new Date())}">${icon("calendar", 16)} ${esc(this.t("addToPlan"))}</button>` : ""}</div><div class="text-actions">${this._providerActive === "home_assistant" ? "" : `<button class="text-action" type="button" data-action="nutrition-open">${icon("leaf", 15)} ${esc(this.t("nutrition"))}</button>`}<button class="text-action" type="button" data-action="journal-open">${icon("book", 15)} ${esc(this.t("journal"))}</button><button class="text-action" type="button" data-action="print-recipe">${icon("print", 15)} ${this.t("uiPrintPDF")}</button>${this._permissions.can_manage ? `<button class="text-action" type="button" data-action="edit-form">${icon("edit", 15)} ${esc(this.t("edit"))}</button>` : ""}${(() => {
+        <div class="recipe-actions"><div class="toolbar recipe-actions-main"><button class="btn primary" data-action="cook-start" ${!steps.length ? "disabled" : ""}>${icon("utensils", 16)} ${esc(this.t("cookStart"))}</button>${this._permissions.can_write ? `<button class="btn" data-action="recipe-to-list-form">${icon("cart", 16)} ${esc(this.t("shoppingFromRecipe"))}</button><button class="btn" data-action="plan-form" data-value="${dateYmd(new Date())}">${icon("calendar", 16)} ${esc(this.t("addToPlan"))}</button>` : ""}</div><div class="text-actions"><button class="text-action" type="button" data-action="recipe-view-toggle" aria-pressed="${this._recipeView() === "full"}">${icon(this._recipeView() === "full" ? "shrink" : "expand", 15)} ${esc(this.t("recipeFullToggle"))}</button>${this._providerActive === "home_assistant" ? "" : `<button class="text-action" type="button" data-action="nutrition-open">${icon("leaf", 15)} ${esc(this.t("nutrition"))}</button>`}<button class="text-action" type="button" data-action="journal-open">${icon("book", 15)} ${esc(this.t("journal"))}</button><button class="text-action" type="button" data-action="print-recipe">${icon("print", 15)} ${this.t("uiPrintPDF")}</button>${this._permissions.can_manage ? `<button class="text-action" type="button" data-action="edit-form">${icon("edit", 15)} ${esc(this.t("edit"))}</button>` : ""}${(() => {
           const mealieUrl = this._mealieRecipeUrl(recipe.slug);
           return mealieUrl
             ? `<a class="text-action" data-mealie-link href="${esc(mealieUrl)}" target="_blank" rel="noopener noreferrer">${icon("external", 15)} ${esc(this.t("openInMealie"))}</a>`
@@ -20969,7 +21150,7 @@ const dialogMethods = {
       settings: this.t("settings"),
     };
     const title = esc(dialogTitles[this._modal] || this.t("settings"));
-    return `<div class="modal-backdrop" data-action="backdrop"><div class="modal ${size}" role="dialog" aria-modal="true" aria-label="${title}" tabindex="-1">${closing}<div class="modal-bar-title" aria-hidden="true">${title}</div>${content}</div></div>`;
+    return `<div class="modal-backdrop${size.includes("is-full") ? " is-full" : ""}" data-action="backdrop"><div class="modal ${size}" role="dialog" aria-modal="true" aria-label="${title}" tabindex="-1">${closing}<div class="modal-bar-title" aria-hidden="true">${title}</div>${content}</div></div>`;
   },
 }
 

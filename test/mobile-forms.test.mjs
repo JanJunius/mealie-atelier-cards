@@ -262,6 +262,15 @@ test("nothing but the shared base rules (and the short landscape pair) can make 
         if (!kind) continue;
         for (const declaration of defeats(r.body, { paint: kind !== "close" })) {
           const context = r.context.join(" | ");
+          // The full screen recipe split puts the heading in the text column, so the dialog-level strip title is
+          // dropped there (the heading is always visible next to the photo); the strip itself stays unchanged.
+          if (
+            file === "recipe-dialog.css" &&
+            selector === ".atelier .modal.large.recipe-modal.is-full > .modal-bar-title" &&
+            context ===
+              "@media (orientation: landscape) and (min-height: 521px) | @container atelier-dialog (min-width: 900px)"
+          )
+            continue;
           const allowed =
             (kind !== "close" && selector === BASE[kind] && context === "") ||
             (kind !== "close" && selector === BASE[kind] && context === landscape);
@@ -313,6 +322,19 @@ test("only the known rules place the strip, its title and the close button, so t
       { position: "absolute", right: "18px", top: "18px", "z-index": "2" },
     ],
     ["motion.css|.atelier .modal-close|", { "z-index": "5" }],
+    // The full screen recipe view keeps the close button clear of the notch, stacked (sticky) and split (absolute).
+    [
+      "recipe-dialog.css|.atelier .modal.large.recipe-modal.is-full > .modal-close|@media (orientation: portrait), (min-height: 521px)",
+      { position: "sticky", top: "max(20px, env(safe-area-inset-top))" },
+    ],
+    [
+      "recipe-dialog.css|.atelier .modal.large.recipe-modal.is-full > .modal-close|@media (orientation: landscape) and (min-height: 521px) | @container atelier-dialog (min-width: 900px)",
+      {
+        position: "absolute",
+        top: "max(20px, env(safe-area-inset-top))",
+        right: "max(20px, env(safe-area-inset-right))",
+      },
+    ],
     // A short cook phone has a 56px photo band: the button and the title move up so they sit inside it.
     [
       "control-refinement.css|.atelier .modal.large:has(.cook-layout) > .modal-close|@media (min-height: 641px) and (max-width: 600px) | @media (max-height: 700px) | @container atelier-card (max-width: 760px)",
