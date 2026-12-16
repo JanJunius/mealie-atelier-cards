@@ -1626,7 +1626,7 @@ test("the rule form sends quantity_in_description, off by default", async () => 
   input(env.card, { input: "sync-destination" }, { value: "todo.bring" });
   assert.match(
     markup(env.cards),
-    /<input type="checkbox" data-input="sync-quantity-description"\s+>/,
+    /<input type="checkbox" data-input="sync-quantity-description" aria-describedby="sync-quantity-hint"\s+>/,
   );
   await click(env.card, { action: "sync-save", value: "only" });
   const first = env.calls.find((c) => c.name === "sync_rule_save").message;
@@ -1642,9 +1642,12 @@ test("the rule form sends quantity_in_description, off by default", async () => 
 test("editing a rule loads quantity_in_description and lists it in the rule summary", async () => {
   const env = syncCard();
   await openStatus(env, [withRule({ quantity_in_description: true })]);
-  assert.match(markup(env.cards), /Put the quantity in the description<\/dt>/);
+  assert.match(markup(env.cards), /Put the quantity in the note<\/dt>/);
   await click(env.card, { action: "sync-setup-open", value: "r1" });
-  assert.match(markup(env.cards), /data-input="sync-quantity-description" checked/);
+  assert.match(
+    markup(env.cards),
+    /data-input="sync-quantity-description" aria-describedby="sync-quantity-hint" checked/,
+  );
   await click(env.card, { action: "sync-save", value: "changes" });
   const save = env.calls.find((c) => c.name === "sync_rule_save").message;
   assert.equal(save.rule.quantity_in_description, true);
@@ -1656,8 +1659,11 @@ test("a destination without descriptions disables the option but keeps the store
   await click(env.card, { action: "sync-setup-open", value: "r1" });
   input(env.card, { input: "sync-destination" }, { value: "todo.plain" });
   const html = markup(env.cards);
-  assert.match(html, /data-input="sync-quantity-description" checked\s+disabled/);
-  assert.match(html, /This list has no description field\./);
+  assert.match(
+    html,
+    /data-input="sync-quantity-description" aria-describedby="sync-quantity-hint" checked\s+disabled/,
+  );
+  assert.match(html, /This list has no notes\./);
   input(env.card, { input: "sync-reset" }, { checked: true });
   await click(env.card, { action: "sync-save", value: "changes" });
   const save = env.calls.find((c) => c.name === "sync_rule_save").message;
@@ -1671,4 +1677,37 @@ test("web app: the rule form has no quantity switch, Bring! always gets the quan
   const html = markup(env.cards);
   assert.match(html, /data-input="sync-destination"/);
   assert.doesNotMatch(html, /sync-quantity-description/);
+});
+
+test("switching the quantity option drops a stale preview and the hint is tied to the switch", async () => {
+  const env = syncCard();
+  await openStatus(env, []);
+  await click(env.card, { action: "sync-setup-open", value: "" });
+  input(env.card, { input: "sync-destination" }, { value: "todo.bring" });
+  assert.match(
+    markup(env.cards),
+    /data-input="sync-quantity-description" aria-describedby="sync-quantity-hint"/,
+  );
+  assert.match(markup(env.cards), /id="sync-quantity-hint"/);
+  await click(env.card, { action: "sync-preview" });
+  assert.match(markup(env.cards), /Save and send 1 item/);
+  input(env.card, { input: "sync-quantity-description" }, { checked: true });
+  assert.doesNotMatch(markup(env.cards), /Save and send 1 item/, "the old preview is gone");
+});
+
+test("web app: replacing the list keeps the quantity option of the rule", async () => {
+  const lists = {
+    entities: [{ entity_id: "bring:b", name: "Party", platform: "bring", available: true }],
+  };
+  const env = bringCard({ state: "connected", handlers: { sync_destinations: () => lists } });
+  const rule = withRule({
+    quantity_in_description: true,
+    destination: { ...RULE.destination, available: false, reason: "missing" },
+  });
+  await openStatus(env, [rule]);
+  await click(env.card, { action: "sync-bw-pick-list", value: "r1" });
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  await click(env.card, { action: "sync-bw-save-list" });
+  const save = env.calls.find((c) => c.name === "sync_rule_save");
+  assert.equal(save.message.rule.quantity_in_description, true);
 });

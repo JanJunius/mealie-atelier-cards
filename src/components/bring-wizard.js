@@ -97,6 +97,7 @@ export const bringWizardMethods = {
         debounce_seconds: rule.debounce_seconds ?? 30,
         poll_minutes: Math.round((rule.poll_interval_seconds ?? 120) / 60),
         duplicate_policy: rule.duplicate_policy || "skip_exact",
+        quantity_in_description: rule.quantity_in_description === true,
       });
       await this._ws("sync_rule_save", {
         rule: draft,

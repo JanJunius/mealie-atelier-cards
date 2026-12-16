@@ -1178,8 +1178,8 @@ ${this._syncRouteHtml(rule, destination, destName)}
         ${
           // The web app always sends the quantity as the Bring! specification, so the switch is Bridge only.
           destination && !this._syncCaps().bringSetup
-            ? `<label class="editor-check"><input type="checkbox" data-input="sync-quantity-description" ${d.quantity_in_description ? "checked" : ""} ${destination.supports?.description ? "" : "disabled"}> ${esc(this.t("syncQuantityInDescription"))}</label>
-        <p class="editor-sub">${esc(this.t("syncQuantityInDescriptionHint"))}${destination.supports?.description ? "" : ` ${esc(this.t("syncQuantityNoDescription"))}`}</p>`
+            ? `<label class="editor-check"><input type="checkbox" data-input="sync-quantity-description" aria-describedby="sync-quantity-hint" ${d.quantity_in_description ? "checked" : ""} ${destination.supports?.description ? "" : "disabled"}> ${esc(this.t("syncQuantityInDescription"))}</label>
+        <p class="editor-sub" id="sync-quantity-hint">${esc(this.t("syncQuantityInDescriptionHint"))}${destination.supports?.description ? "" : ` ${esc(this.t("syncQuantityNoDescription"))}`}</p>`
             : ""
         }</section>
       <section class="editor-card"><div class="eyebrow">03 / ${esc(this.t("syncStepMode").toUpperCase())}</div>
@@ -1535,6 +1535,7 @@ ${this._syncRouteHtml(rule, destination, destName)}
       staleAndRender();
     } else if (type === "sync-quantity-description") {
       d.quantity_in_description = Boolean(el.checked);
+      staleAndRender();
     } else if (type === "sync-after-add") {
       d.after_atelier_add = Boolean(el.checked);
     } else if (type === "sync-watch") {

@@ -8,7 +8,7 @@ All notable changes to Mealie Atelier Cards, the standalone web app and the demo
 
 ### Added
 
-- Shopping sync: new rule option "Put the quantity in the description", so Bring! shows “Ricotta” with “250 g” as specification.
+- Shopping sync: new rule option "Put the quantity in the note", so Bring! shows “Ricotta” with “250 g” as specification.
 
 ## [0.15.0] - 2026-12-13
 
