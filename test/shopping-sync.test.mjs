@@ -1618,3 +1618,48 @@ test("the delete and disconnect confirmations are scrolled into view", async () 
   await new Promise((resolve) => setTimeout(resolve, 20));
   assert.deepEqual(JSON.parse(JSON.stringify(scrolls)), [{ block: "nearest" }]);
 });
+
+test("the rule form sends quantity_in_description, off by default", async () => {
+  const env = syncCard();
+  await openStatus(env, []);
+  await click(env.card, { action: "sync-setup-open", value: "" });
+  input(env.card, { input: "sync-destination" }, { value: "todo.bring" });
+  assert.match(
+    markup(env.cards),
+    /<input type="checkbox" data-input="sync-quantity-description"\s+>/,
+  );
+  await click(env.card, { action: "sync-save", value: "only" });
+  const first = env.calls.find((c) => c.name === "sync_rule_save").message;
+  assert.equal(first.rule.quantity_in_description, false);
+  await click(env.card, { action: "sync-setup-open", value: "" });
+  input(env.card, { input: "sync-destination" }, { value: "todo.bring" });
+  input(env.card, { input: "sync-quantity-description" }, { checked: true });
+  await click(env.card, { action: "sync-save", value: "only" });
+  const saves = env.calls.filter((c) => c.name === "sync_rule_save");
+  assert.equal(saves.at(-1).message.rule.quantity_in_description, true);
+});
+
+test("editing a rule loads quantity_in_description and lists it in the rule summary", async () => {
+  const env = syncCard();
+  await openStatus(env, [withRule({ quantity_in_description: true })]);
+  assert.match(markup(env.cards), /Put the quantity in the description<\/dt>/);
+  await click(env.card, { action: "sync-setup-open", value: "r1" });
+  assert.match(markup(env.cards), /data-input="sync-quantity-description" checked/);
+  await click(env.card, { action: "sync-save", value: "changes" });
+  const save = env.calls.find((c) => c.name === "sync_rule_save").message;
+  assert.equal(save.rule.quantity_in_description, true);
+});
+
+test("a destination without descriptions disables the option but keeps the stored value", async () => {
+  const env = syncCard();
+  await openStatus(env, [withRule({ quantity_in_description: true })]);
+  await click(env.card, { action: "sync-setup-open", value: "r1" });
+  input(env.card, { input: "sync-destination" }, { value: "todo.plain" });
+  const html = markup(env.cards);
+  assert.match(html, /data-input="sync-quantity-description" checked\s+disabled/);
+  assert.match(html, /This list has no description field\./);
+  input(env.card, { input: "sync-reset" }, { checked: true });
+  await click(env.card, { action: "sync-save", value: "changes" });
+  const save = env.calls.find((c) => c.name === "sync_rule_save").message;
+  assert.equal(save.rule.quantity_in_description, true);
+});

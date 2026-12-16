@@ -108,6 +108,7 @@ export function validateDraft(draft) {
     "debounce_seconds",
     "poll_interval_seconds",
     "duplicate_policy",
+    "quantity_in_description",
   ]);
   const unknown = Object.keys(draft).filter((key) => !allowed.has(key));
   if (unknown.length)
@@ -129,6 +130,9 @@ export function validateDraft(draft) {
   if (!MODES.includes(mode)) throw invalid("mode must be copy or move");
   const policy = draft.duplicate_policy ?? "skip_exact";
   if (!DUPLICATE_POLICIES.includes(policy)) throw invalid("Unknown duplicate_policy");
+  const quantityInDescription = draft.quantity_in_description ?? false;
+  if (typeof quantityInDescription !== "boolean")
+    throw invalid("quantity_in_description must be a boolean");
   const triggers = draft.triggers ?? {};
   if (
     !isObject(triggers) ||
@@ -152,6 +156,7 @@ export function validateDraft(draft) {
       "poll_interval_seconds",
     ),
     duplicate_policy: policy,
+    quantity_in_description: quantityInDescription,
   };
 }
 

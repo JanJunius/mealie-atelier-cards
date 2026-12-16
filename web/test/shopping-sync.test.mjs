@@ -798,6 +798,7 @@ test("rule validation, limits and conflicts", async () => {
       [{ ...env.draft(), destination_entity_id: "todo.einkauf" }, /Bring/],
       [{ ...env.draft(), source_list_id: "a/b" }, /identifier/],
       [{ ...env.draft(), extra: 1 }, /Unknown rule fields/],
+      [{ ...env.draft(), quantity_in_description: "yes" }, /quantity_in_description/],
       [{ ...env.draft(), debounce_seconds: 1 }, /debounce_seconds/],
       [{ ...env.draft(), poll_interval_seconds: 10 }, /poll_interval_seconds/],
       [{ ...env.draft(), triggers: { watch: "yes" } }, /booleans/],
@@ -824,6 +825,7 @@ test("rule validation, limits and conflicts", async () => {
     assert.equal(first.destination.platform, "bring");
     assert.equal(first.destination.entity_id, `bring:${env.list.listUuid}`);
     assert.equal(first.revision, 1);
+    assert.equal(first.quantity_in_description, false);
     await assert.rejects(
       env.manager.saveRule(env.draft()),
       (error) => error.code === "sync_source_taken",

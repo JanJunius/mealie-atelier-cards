@@ -4,6 +4,10 @@ All notable changes to Mealie Atelier Cards, the standalone web app and the demo
 
 ## [Unreleased]
 
+### Added
+
+- Smart Shopping Sync: a per-rule option "Put the quantity in the description". The item is then just “Ricotta” and the quantity goes into the description, which helps with Bring!, which recognizes items by name. The option is disabled for lists without a description field.
+
 ## [0.15.0] - 2026-12-13
 
 ### Added

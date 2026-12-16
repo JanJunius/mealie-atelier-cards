@@ -874,6 +874,9 @@ ${this._syncRouteHtml(rule, destination, destName)}
           this.t("bwFactMode"),
           `${esc(this.t(`syncMode${mode}`))} <small class="sync-muted">${esc(this._syncBringT(`syncMode${mode}Hint`))}</small>`,
         ],
+        rule.quantity_in_description === true
+          ? [this.t("syncQuantityInDescription"), esc(this.t("syncYes"))]
+          : null,
         // A notice that already says what is wrong replaces the status and the matching last run.
         stuck && !sending
           ? null
@@ -991,6 +994,7 @@ ${this._syncRouteHtml(rule, destination, destName)}
       debounce_seconds: Number(draft.debounce_seconds),
       poll_interval_seconds: (Number(draft.poll_minutes) || 2) * 60,
       duplicate_policy: draft.duplicate_policy,
+      quantity_in_description: draft.quantity_in_description === true,
     };
   },
   _syncDraftErrors(draft) {
@@ -1033,6 +1037,7 @@ ${this._syncRouteHtml(rule, destination, destName)}
       debounce_seconds: rule?.debounce_seconds ?? 30,
       poll_minutes: Math.round((rule?.poll_interval_seconds ?? 120) / 60),
       duplicate_policy: rule?.duplicate_policy || "skip_exact",
+      quantity_in_description: rule?.quantity_in_description === true,
       originalSourceName: rule?.source_list_name || "",
       // Label for a stored destination that is not offered right now (unavailable entity).
       originalDestinationName: rule
@@ -1169,7 +1174,13 @@ ${this._syncRouteHtml(rule, destination, destName)}
             ? `<p class="notice" role="status">${icon("leaf", 16)} ${esc(this.t("syncNoDestinations"))}</p>`
             : `<label class="field"><span class="sync-sr">${esc(destinationTitle)}</span><select data-input="sync-destination" ${d.destinationsLoaded ? "" : 'aria-busy="true"'}><option value="">${esc(this.t("selectList"))}</option>${missingOption}${destinationOptions}</select></label>${d.loadFailed ? `<p class="sync-muted" role="status">${esc(this._syncBringT("syncDestinationsLoadFailed"))}</p>` : ""}`
         }
-        <p class="sync-capability" role="status" aria-live="polite">${destination ? `${icon(destination.supports?.description ? "check" : "close", 15)} ${esc(this.t("syncSupportsNotes", { answer: this.t(destination.supports?.description ? "syncYes" : "syncNo") }))}` : ""}</p></section>
+        <p class="sync-capability" role="status" aria-live="polite">${destination ? `${icon(destination.supports?.description ? "check" : "close", 15)} ${esc(this.t("syncSupportsNotes", { answer: this.t(destination.supports?.description ? "syncYes" : "syncNo") }))}` : ""}</p>
+        ${
+          destination
+            ? `<label class="editor-check"><input type="checkbox" data-input="sync-quantity-description" ${d.quantity_in_description ? "checked" : ""} ${destination.supports?.description ? "" : "disabled"}> ${esc(this.t("syncQuantityInDescription"))}</label>
+        <p class="editor-sub">${esc(this.t("syncQuantityInDescriptionHint"))}${destination.supports?.description ? "" : ` ${esc(this.t("syncQuantityNoDescription"))}`}</p>`
+            : ""
+        }</section>
       <section class="editor-card"><div class="eyebrow">03 / ${esc(this.t("syncStepMode").toUpperCase())}</div>
         <fieldset class="sync-fieldset"><legend class="sync-sr">${esc(this.t("syncStepMode"))}</legend>${radio("mode", "mode", "copy", this.t("syncModeCopy"), this.t("syncModeCopyHint"))}${radio("mode", "mode", "move", this.t("syncModeMove"), this._syncBringT("syncModeMoveHint"))}</fieldset></section>
       <section class="editor-card"><div class="eyebrow">04 / ${esc(this.t("syncStepWhen").toUpperCase())}</div>
@@ -1521,6 +1532,8 @@ ${this._syncRouteHtml(rule, destination, destName)}
     } else if (type.startsWith("sync-duplicates-")) {
       d.duplicate_policy = String(el.value);
       staleAndRender();
+    } else if (type === "sync-quantity-description") {
+      d.quantity_in_description = Boolean(el.checked);
     } else if (type === "sync-after-add") {
       d.after_atelier_add = Boolean(el.checked);
     } else if (type === "sync-watch") {
