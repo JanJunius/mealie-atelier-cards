@@ -8423,6 +8423,11 @@ ha-card {
   outline: 2px solid var(--ds-ring);
   outline-offset: 2px;
 }
+/* A row whose box cannot be ticked reads as unavailable, not only its box. */
+.atelier .editor-check:has(input:disabled) {
+  color: var(--ds-muted);
+  cursor: not-allowed;
+}
 .atelier .editor-check {
   padding: var(--ds-space-3) var(--ds-space-4);
   border: 1px solid var(--ds-border);
@@ -24078,7 +24083,7 @@ ${this._syncRouteHtml(rule, destination, destName)}
           // The web app always sends the quantity as the Bring! specification, so the switch is Bridge only.
           destination && !this._syncCaps().bringSetup
             ? `<label class="editor-check"><input type="checkbox" data-input="sync-quantity-description" aria-describedby="sync-quantity-hint" ${d.quantity_in_description ? "checked" : ""} ${destination.supports?.description ? "" : "disabled"}> ${esc(this.t("syncQuantityInDescription"))}</label>
-        <p class="editor-sub" id="sync-quantity-hint">${esc(this.t("syncQuantityInDescriptionHint"))}${destination.supports?.description ? "" : ` ${esc(this.t("syncQuantityNoDescription"))}`}</p>`
+        <p class="editor-sub" id="sync-quantity-hint">${esc(this.t(destination.supports?.description ? "syncQuantityInDescriptionHint" : "syncQuantityNoDescription"))}</p>`
             : ""
         }</section>
       <section class="editor-card"><div class="eyebrow">03 / ${esc(this.t("syncStepMode").toUpperCase())}</div>

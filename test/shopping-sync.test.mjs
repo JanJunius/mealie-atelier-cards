@@ -1664,6 +1664,7 @@ test("a destination without descriptions disables the option but keeps the store
     /data-input="sync-quantity-description" aria-describedby="sync-quantity-hint" checked\s+disabled/,
   );
   assert.match(html, /This list has no notes\./);
+  assert.doesNotMatch(html, /recognizes items by name/, "a list without notes shows only why");
   input(env.card, { input: "sync-reset" }, { checked: true });
   await click(env.card, { action: "sync-save", value: "changes" });
   const save = env.calls.find((c) => c.name === "sync_rule_save").message;

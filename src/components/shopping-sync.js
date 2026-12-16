@@ -1179,7 +1179,7 @@ ${this._syncRouteHtml(rule, destination, destName)}
           // The web app always sends the quantity as the Bring! specification, so the switch is Bridge only.
           destination && !this._syncCaps().bringSetup
             ? `<label class="editor-check"><input type="checkbox" data-input="sync-quantity-description" aria-describedby="sync-quantity-hint" ${d.quantity_in_description ? "checked" : ""} ${destination.supports?.description ? "" : "disabled"}> ${esc(this.t("syncQuantityInDescription"))}</label>
-        <p class="editor-sub" id="sync-quantity-hint">${esc(this.t("syncQuantityInDescriptionHint"))}${destination.supports?.description ? "" : ` ${esc(this.t("syncQuantityNoDescription"))}`}</p>`
+        <p class="editor-sub" id="sync-quantity-hint">${esc(this.t(destination.supports?.description ? "syncQuantityInDescriptionHint" : "syncQuantityNoDescription"))}</p>`
             : ""
         }</section>
       <section class="editor-card"><div class="eyebrow">03 / ${esc(this.t("syncStepMode").toUpperCase())}</div>

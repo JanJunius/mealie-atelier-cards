@@ -178,6 +178,11 @@
   outline: 2px solid var(--ds-ring);
   outline-offset: 2px;
 }
+/* A row whose box cannot be ticked reads as unavailable, not only its box. */
+.atelier .editor-check:has(input:disabled) {
+  color: var(--ds-muted);
+  cursor: not-allowed;
+}
 .atelier .editor-check {
   padding: var(--ds-space-3) var(--ds-space-4);
   border: 1px solid var(--ds-border);
