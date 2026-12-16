@@ -24075,7 +24075,8 @@ ${this._syncRouteHtml(rule, destination, destName)}
         }
         <p class="sync-capability" role="status" aria-live="polite">${destination ? `${icon(destination.supports?.description ? "check" : "close", 15)} ${esc(this.t("syncSupportsNotes", { answer: this.t(destination.supports?.description ? "syncYes" : "syncNo") }))}` : ""}</p>
         ${
-          destination
+          // The web app always sends the quantity as the Bring! specification, so the switch is Bridge only.
+          destination && !this._syncCaps().bringSetup
             ? `<label class="editor-check"><input type="checkbox" data-input="sync-quantity-description" ${d.quantity_in_description ? "checked" : ""} ${destination.supports?.description ? "" : "disabled"}> ${esc(this.t("syncQuantityInDescription"))}</label>
         <p class="editor-sub">${esc(this.t("syncQuantityInDescriptionHint"))}${destination.supports?.description ? "" : ` ${esc(this.t("syncQuantityNoDescription"))}`}</p>`
             : ""

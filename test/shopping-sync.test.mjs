@@ -1663,3 +1663,12 @@ test("a destination without descriptions disables the option but keeps the store
   const save = env.calls.find((c) => c.name === "sync_rule_save").message;
   assert.equal(save.rule.quantity_in_description, true);
 });
+
+test("web app: the rule form has no quantity switch, Bring! always gets the quantity as specification", async () => {
+  const env = bringCard({ state: "connected" });
+  await openStatus(env, [withRule()]);
+  await click(env.card, { action: "sync-setup-open", value: "r1" });
+  const html = markup(env.cards);
+  assert.match(html, /data-input="sync-destination"/);
+  assert.doesNotMatch(html, /sync-quantity-description/);
+});
