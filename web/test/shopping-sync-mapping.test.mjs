@@ -56,6 +56,13 @@ test("titles are capped", () => {
   assert.ok(mapItem({ note: "x".repeat(400) }, line).title.length <= 255);
 });
 
+test("the Bring layout always puts the quantity in the detail text, which is what quantity_in_description asks for", () => {
+  const ricotta = { food: { name: "Ricotta" }, quantity: 250, unit: GRAM };
+  const mapped = mapItem(ricotta, bring);
+  assert.equal(mapped.name, "Ricotta");
+  assert.equal(mapped.spec, "250 g");
+});
+
 test("a Bring item has a name and one detail text with amount, unit and note", () => {
   const item = { quantity: 300, unit: GRAM, food: potatoes, note: "festkochend" };
   assert.deepEqual(mapItem(item, bring), {

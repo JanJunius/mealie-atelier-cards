@@ -777,6 +777,8 @@ export class SyncManager {
   }
 
   options(destination) {
+    // The Bring layout already sends the name as title and amount, unit and note as the detail
+    // text, so a rule's quantity_in_description is satisfied without a separate switch here.
     return {
       decimalComma: String(this.language() || "en")
         .toLowerCase()
