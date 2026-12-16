@@ -4,9 +4,11 @@ All notable changes to Mealie Atelier Cards, the standalone web app and the demo
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-16
+
 ### Added
 
-- Smart Shopping Sync: a per-rule option "Put the quantity in the description". The item is then just “Ricotta” and the quantity goes into the description, which helps with Bring!, which recognizes items by name. The option is disabled for lists without a description field.
+- Shopping sync: new rule option "Put the quantity in the description", so Bring! shows “Ricotta” with “250 g” as specification.
 
 ## [0.15.0] - 2026-12-13
 
@@ -435,7 +437,8 @@ First release prepared for the Home Assistant Marketplace (HA 2026.11), with HAC
 
 - Standalone app: behind a reverse proxy, one attacker no longer locks out every user; set `ATELIER_TRUSTED_PROXIES` to enable this.
 
-[Unreleased]: https://github.com/mealie-atelier/mealie-atelier-cards/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/mealie-atelier/mealie-atelier-cards/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/mealie-atelier/mealie-atelier-cards/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/mealie-atelier/mealie-atelier-cards/compare/v0.14.1...v0.15.0
 [0.14.1]: https://github.com/mealie-atelier/mealie-atelier-cards/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/mealie-atelier/mealie-atelier-cards/compare/v0.13.3...v0.14.0
